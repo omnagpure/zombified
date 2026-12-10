@@ -6,6 +6,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
+// Pages that need sign-in (each path and everything under it).
+// More are added here in later phases (e.g. editing stories).
+const PROTECTED_PATHS = ["/write"];
+
 export async function updateSession(request: NextRequest) {
   // The response we will send on (unchanged, except for refreshed cookies).
   let response = NextResponse.next({ request });
@@ -46,8 +50,19 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims ?? null;
 
-  // Pages that require sign-in will be added here in Phase 2 (Auth).
-  void user;
+  // Signed-out visitors who open a protected page go to /login first, and come
+  // back here afterwards (?next=...). Pages also check this themselves with
+  // requireUser(); this is just the fast first line of defence.
+  const path = request.nextUrl.pathname;
+  const isProtected = PROTECTED_PATHS.some(
+    (p) => path === p || path.startsWith(`${p}/`),
+  );
+  if (!user && isProtected) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return NextResponse.redirect(loginUrl);
+  }
 
   return response;
 }
