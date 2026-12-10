@@ -39,9 +39,12 @@ export type Story = {
   author: { id: string; display_name: string; avatar_url: string | null } | null;
 };
 
-// The columns to select, including the author (joined through author_id).
+// The columns to select, including the author.
+// "profiles!author_id" means "the profile linked through the author_id
+// column". We must say which link, because stories and profiles are ALSO
+// connected through the likes table (who liked what).
 export const STORY_SELECT =
-  "id, author_id, title, body, tags, cover_url, status, likes_count, published_at, created_at, updated_at, author:profiles(id, display_name, avatar_url)";
+  "id, author_id, title, body, tags, cover_url, status, likes_count, published_at, created_at, updated_at, author:profiles!author_id(id, display_name, avatar_url)";
 
 // --- Validation -------------------------------------------------------
 

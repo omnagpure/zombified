@@ -6,9 +6,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Avatar from "@/components/Avatar";
 import DeleteStoryButton from "@/components/DeleteStoryButton";
+import LikeButton from "@/components/LikeButton";
 import StoryBody from "@/components/StoryBody";
 import { getCurrentUser } from "@/lib/auth";
-import { getStory } from "@/lib/queries";
+import { getStory, hasLiked } from "@/lib/queries";
 import { formatDate, readingMinutes, safeCoverUrl } from "@/lib/stories";
 
 export async function generateMetadata({
@@ -31,6 +32,8 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
   if (!story) notFound();
 
   const isAuthor = user?.id === story.author_id;
+  const isPublished = story.status === "published";
+  const liked = user && isPublished ? await hasLiked(story.id, user.id) : false;
   const cover = safeCoverUrl(story.cover_url);
   const authorName = story.author?.display_name ?? "Unknown author";
 
@@ -95,6 +98,19 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
       </header>
 
       <StoryBody markdown={story.body} />
+
+      {/* Likes (only published stories can be liked) */}
+      {isPublished && (
+        <footer className="mt-12 flex items-center gap-4 border-t border-edge pt-6">
+          <LikeButton
+            storyId={story.id}
+            initialLiked={liked}
+            initialCount={story.likes_count}
+            signedIn={user !== null}
+          />
+          <p className="text-sm text-muted">Enjoyed it? Let {authorName} know.</p>
+        </footer>
+      )}
     </article>
   );
 }

@@ -1,6 +1,7 @@
 // A small preview of a story, used in lists ("My stories", and the feeds in
 // Phase 4).
 import Link from "next/link";
+import HeartIcon from "@/components/HeartIcon";
 import { formatDate, readingMinutes, safeCoverUrl, type Story } from "@/lib/stories";
 
 export default function StoryCard({
@@ -51,6 +52,16 @@ export default function StoryCard({
               ? formatDate(story.published_at)
               : `Edited ${formatDate(story.updated_at)}`}{" "}
             · {readingMinutes(story.body)} min read
+            {story.status === "published" && (
+              <>
+                {" · "}
+                <span className="inline-flex items-center gap-1 align-middle">
+                  <HeartIcon filled className="h-3.5 w-3.5 text-blood-bright" />
+                  {story.likes_count.toLocaleString("en")}
+                  <span className="sr-only">likes</span>
+                </span>
+              </>
+            )}
           </p>
           {excerpt && (
             <p className="mt-2 line-clamp-2 text-sm text-foreground/80">{excerpt}…</p>
