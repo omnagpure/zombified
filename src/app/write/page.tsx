@@ -1,7 +1,7 @@
 // "Write a story" page. Only for signed-in users.
-// The real story editor arrives in Phase 3; for now this page proves that
-// protected routes work.
 import type { Metadata } from "next";
+import { createStory } from "@/app/stories/actions";
+import StoryForm from "@/components/StoryForm";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -15,13 +15,9 @@ export default async function WritePage() {
   const user = await requireUser("/write");
 
   return (
-    <section className="py-16 text-center">
-      <h1 className="font-serif text-3xl font-bold">
-        Welcome, <span className="text-toxic">{user.displayName}</span>
-      </h1>
-      <p className="mt-4 text-muted">
-        The story editor is coming in the next phase. Sharpen your pencil.
-      </p>
+    <section className="mx-auto max-w-3xl">
+      <h1 className="mb-6 font-serif text-3xl font-bold">Write a story</h1>
+      <StoryForm userId={user.id} action={createStory} />
     </section>
   );
 }

@@ -1,8 +1,9 @@
 // The top bar shown on every page.
 // Signed out: shows a "Sign in" button.
-// Signed in: shows your Google avatar, your name, and a "Sign out" button.
+// Signed in: shows your Google avatar (linking to "My stories") and "Sign out".
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
+import Avatar from "@/components/Avatar";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function Header() {
@@ -29,13 +30,18 @@ export default async function Header() {
 
           {user ? (
             <>
-              <span className="flex items-center gap-2">
+              {/* Your avatar + name link to your stories (drafts included) */}
+              <Link
+                href="/my-stories"
+                title="My stories"
+                className="flex items-center gap-2 transition-colors hover:text-toxic"
+              >
                 <Avatar name={user.displayName} url={user.avatarUrl} />
                 {/* Hide the name on small phones to save space */}
                 <span className="hidden max-w-[10rem] truncate sm:inline">
-                  {user.displayName}
+                  My stories
                 </span>
-              </span>
+              </Link>
               <form action={signOut}>
                 <button
                   type="submit"
@@ -56,32 +62,5 @@ export default async function Header() {
         </nav>
       </div>
     </header>
-  );
-}
-
-// Round profile picture, or the first letter of the name if there is no picture.
-function Avatar({ name, url }: { name: string; url: string | null }) {
-  if (url) {
-    return (
-      // A plain <img> is fine here: image optimization is switched off
-      // (it's a paid feature on Cloudflare).
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={url}
-        alt=""
-        width={28}
-        height={28}
-        referrerPolicy="no-referrer" // Google avatars can fail to load without this
-        className="h-7 w-7 rounded-full border border-edge object-cover"
-      />
-    );
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-7 w-7 items-center justify-center rounded-full bg-blood text-xs font-bold text-white"
-    >
-      {name.charAt(0).toUpperCase()}
-    </span>
   );
 }

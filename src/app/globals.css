@@ -33,3 +33,85 @@ body {
   background: var(--color-toxic);
   color: var(--color-background);
 }
+
+/*
+  Story text. Built for comfortable reading, especially on phones:
+  serif font, 18px+ text, generous line height, high (but not harsh) contrast.
+  Width is limited by the page (max-w-2xl, about 65 characters per line).
+*/
+.story-body {
+  font-family: var(--font-serif);
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.8;
+  color: var(--color-foreground);
+  overflow-wrap: break-word; /* long words/links don't break the layout */
+}
+@media (min-width: 640px) {
+  .story-body {
+    font-size: 1.1875rem; /* 19px on bigger screens */
+  }
+}
+.story-body > * + * {
+  margin-top: 1.25em;
+}
+.story-body h1,
+.story-body h2,
+.story-body h3,
+.story-body h4 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2em;
+}
+.story-body h1 { font-size: 1.6em; }
+.story-body h2 { font-size: 1.35em; }
+.story-body h3 { font-size: 1.15em; }
+.story-body h4 { font-size: 1em; }
+.story-body a {
+  color: var(--color-toxic);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.story-body blockquote {
+  border-left: 3px solid var(--color-blood);
+  padding-left: 1em;
+  color: var(--color-muted);
+  font-style: italic;
+}
+.story-body ul,
+.story-body ol {
+  padding-left: 1.5em;
+}
+.story-body ul { list-style: disc; }
+.story-body ol { list-style: decimal; }
+.story-body li + li { margin-top: 0.4em; }
+.story-body hr {
+  border: 0;
+  text-align: center;
+  margin: 2.5em 0;
+}
+/* Scene breaks (---) show as three red dots */
+.story-body hr::after {
+  content: "• • •";
+  color: var(--color-blood);
+  letter-spacing: 0.5em;
+}
+.story-body code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  background: var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+.story-body pre {
+  background: var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-radius: 6px;
+  padding: 1em;
+  overflow-x: auto;
+}
+.story-body pre code {
+  border: 0;
+  padding: 0;
+  background: none;
+}

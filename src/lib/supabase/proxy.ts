@@ -6,9 +6,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
-// Pages that need sign-in (each path and everything under it).
-// More are added here in later phases (e.g. editing stories).
-const PROTECTED_PATHS = ["/write"];
+// Pages that need sign-in (each path and everything under it)...
+const PROTECTED_PATHS = ["/write", "/my-stories"];
+// ...plus story edit pages: /stories/<id>/edit
+const PROTECTED_PATTERN = /^\/stories\/[^/]+\/edit$/;
 
 export async function updateSession(request: NextRequest) {
   // The response we will send on (unchanged, except for refreshed cookies).
@@ -54,9 +55,9 @@ export async function updateSession(request: NextRequest) {
   // back here afterwards (?next=...). Pages also check this themselves with
   // requireUser(); this is just the fast first line of defence.
   const path = request.nextUrl.pathname;
-  const isProtected = PROTECTED_PATHS.some(
-    (p) => path === p || path.startsWith(`${p}/`),
-  );
+  const isProtected =
+    PROTECTED_PATHS.some((p) => path === p || path.startsWith(`${p}/`)) ||
+    PROTECTED_PATTERN.test(path);
   if (!user && isProtected) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
