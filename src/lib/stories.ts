@@ -171,3 +171,17 @@ export function readingMinutes(body: string): number {
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 230));
 }
+
+// --- Reports -----------------------------------------------------------
+
+// Reasons shown in the "Report story" form. `value` is what gets saved.
+export const REPORT_REASONS = [
+  { value: "spam", label: "Spam or advertising" },
+  { value: "hate", label: "Hateful or harassing" },
+  { value: "sexual", label: "Sexual or explicit content" },
+  { value: "violence-real", label: "Threats or real-world violence" },
+  { value: "plagiarism", label: "Copied from someone else" },
+  { value: "other", label: "Something else" },
+] as const;
+
+export const REPORT_DETAILS_MAX = 500;

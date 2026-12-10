@@ -4,6 +4,7 @@
 //   /?feed=top     -> Top all-time
 //   &page=2        -> next page
 import Link from "next/link";
+import Pagination, { parsePage } from "@/components/Pagination";
 import StoryCard from "@/components/StoryCard";
 import { FEEDS, getFeed, type Feed } from "@/lib/queries";
 
@@ -27,8 +28,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   // Read ?feed= and ?page= safely: anything unexpected falls back to defaults.
   const feed: Feed = FEEDS.includes(params.feed as Feed) ? (params.feed as Feed) : "popular";
-  const pageNum = Number(params.page);
-  const page = Number.isInteger(pageNum) && pageNum >= 1 && pageNum <= 1000 ? pageNum : 1;
+  const page = parsePage(params.page);
 
   const { stories, hasMore } = await getFeed(feed, page);
 
@@ -82,26 +82,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
       )}
 
-      {/* Pagination */}
-      {(page > 1 || hasMore) && (
-        <nav aria-label="Pages" className="mt-8 flex items-center justify-between text-sm">
-          {page > 1 ? (
-            <Link href={feedHref(feed, page - 1)} className="rounded-md border border-edge px-4 py-2 hover:border-toxic">
-              ← Previous
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="text-muted">Page {page}</span>
-          {hasMore ? (
-            <Link href={feedHref(feed, page + 1)} className="rounded-md border border-edge px-4 py-2 hover:border-toxic">
-              Next →
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
+      <Pagination page={page} hasMore={hasMore} hrefFor={(p) => feedHref(feed, p)} />
     </div>
   );
 }

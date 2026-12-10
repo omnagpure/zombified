@@ -7,7 +7,9 @@ import { notFound } from "next/navigation";
 import Avatar from "@/components/Avatar";
 import DeleteStoryButton from "@/components/DeleteStoryButton";
 import LikeButton from "@/components/LikeButton";
+import ReportButton from "@/components/ReportButton";
 import StoryBody from "@/components/StoryBody";
+import { reportStory } from "@/app/stories/report-actions";
 import { getCurrentUser } from "@/lib/auth";
 import { getStory, hasLiked } from "@/lib/queries";
 import { formatDate, readingMinutes, safeCoverUrl } from "@/lib/stories";
@@ -63,7 +65,13 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
         <div className="mt-4 flex items-center gap-3 text-sm text-muted">
           <Avatar name={authorName} url={story.author?.avatar_url ?? null} size={36} />
           <div>
-            <p className="font-medium text-foreground">{authorName}</p>
+            {/* Author name links to their public page */}
+            <Link
+              href={`/authors/${story.author_id}`}
+              className="font-medium text-foreground hover:text-toxic hover:underline"
+            >
+              {authorName}
+            </Link>
             <p>
               {story.published_at ? formatDate(story.published_at) : "Not published"} ·{" "}
               {readingMinutes(story.body)} min read
@@ -110,6 +118,13 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
           />
           <p className="text-sm text-muted">Enjoyed it? Let {authorName} know.</p>
         </footer>
+      )}
+
+      {/* Report (not on your own stories) */}
+      {isPublished && !isAuthor && (
+        <div className="mt-8">
+          <ReportButton signedIn={user !== null} action={reportStory.bind(null, story.id)} />
+        </div>
       )}
     </article>
   );

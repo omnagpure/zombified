@@ -87,3 +87,63 @@ export async function hasLiked(storyId: string, userId: string): Promise<boolean
     .maybeSingle();
   return data !== null;
 }
+
+// --- Authors -------------------------------------------------------------
+
+export type Profile = {
+  id: string;
+  display_name: string;
+  avatar_url: string | null;
+  created_at: string;
+};
+
+// One author's public profile, or null if there's no such user.
+export const getProfile = cache(async (id: string): Promise<Profile | null> => {
+  if (!isUuid(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, display_name, avatar_url, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) console.error("getProfile failed:", error.message);
+  return data;
+});
+
+// Published story count + total likes (see author_stats in the migrations).
+export async function getAuthorStats(
+  authorId: string,
+): Promise<{ storyCount: number; totalLikes: number }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("author_stats", { author: authorId })
+    .single<{ story_count: number; total_likes: number }>();
+  if (error) console.error("getAuthorStats failed:", error.message);
+  return {
+    storyCount: Number(data?.story_count ?? 0),
+    totalLikes: Number(data?.total_likes ?? 0),
+  };
+}
+
+// One page of an author's PUBLISHED stories, newest first.
+export async function getAuthorStories(
+  authorId: string,
+  page: number,
+): Promise<{ stories: Story[]; hasMore: boolean }> {
+  const supabase = await createClient();
+  const from = (page - 1) * PAGE_SIZE;
+  const { data, error } = await supabase
+    .from("stories")
+    .select(STORY_SELECT)
+    .eq("author_id", authorId)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .order("id")
+    .range(from, from + PAGE_SIZE); // one extra row tells us if there's more
+  if (error) {
+    console.error("getAuthorStories failed:", error.message);
+    throw new Error("Couldn't load stories.");
+  }
+  const rows = (data as unknown as Story[]) ?? [];
+  return { stories: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+}

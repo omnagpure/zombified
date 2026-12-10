@@ -17,7 +17,12 @@ export default async function MyStoriesPage() {
   return (
     <section className="mx-auto max-w-3xl">
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="font-serif text-3xl font-bold">My stories</h1>
+        <div>
+          <h1 className="font-serif text-3xl font-bold">My stories</h1>
+          <Link href={`/authors/${user.id}`} className="text-sm text-muted hover:text-toxic hover:underline">
+            View my public page →
+          </Link>
+        </div>
         <Link
           href="/write"
           className="rounded-md bg-blood px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blood-bright"
