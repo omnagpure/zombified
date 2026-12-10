@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Zombified color palette.
+  Use these in Tailwind classes, e.g. bg-background, text-blood, border-edge.
+*/
+@theme {
+  --color-background: #0a0a0b; /* near-black page background */
+  --color-surface: #141416; /* cards, header */
+  --color-edge: #26262b; /* borders and dividers */
+  --color-foreground: #e8e6e3; /* main text (soft off-white, easy on the eyes) */
+  --color-muted: #9a978f; /* secondary text */
+  --color-blood: #b3121f; /* blood-red accent (buttons, logo) */
+  --color-blood-bright: #e0303d; /* hover state for blood-red */
+  --color-toxic: #7cff4f; /* toxic-green accent (highlights, likes) */
+
+  /* Fonts are loaded in src/app/layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Text selection in toxic green */
+::selection {
+  background: var(--color-toxic);
+  color: var(--color-background);
 }

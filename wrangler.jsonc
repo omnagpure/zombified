@@ -1,0 +1,27 @@
+// Cloudflare Workers configuration (used by `wrangler` to preview and deploy).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The worker's name; your site will be at https://zombified.<your-subdomain>.workers.dev
+  "name": "zombified",
+  // The file produced by `opennextjs-cloudflare build`
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat lets Next.js use Node.js APIs inside the Worker
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Static files (JS, CSS, images in /public) are served from here for free
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // The worker can call itself (the adapter needs this); must match "name" above
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "zombified"
+    }
+  ],
+  "observability": {
+    // Free request logs in the Cloudflare dashboard
+    "enabled": true
+  }
+}
