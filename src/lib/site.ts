@@ -11,6 +11,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3
   "",
 );
 
+// Default share-preview image (a static file in /public).
+export const OG_IMAGE = "/og-image.png";
+
 // The (fictional) day the outbreak began. The home page shows how many days
 // have passed since then, so it changes every day.
 const OUTBREAK_DATE = Date.UTC(2019, 9, 31); // 31 Oct 2019 (months start at 0)

@@ -3,8 +3,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // The worker's name; your site will be at https://zombified.<your-subdomain>.workers.dev
   "name": "zombified",
-  // The file produced by `opennextjs-cloudflare build`
-  "main": ".open-next/worker.js",
+  // Entry point: wraps the Next.js worker built by `opennextjs-cloudflare build`
+  // (.open-next/worker.js) and adds the daily keep-alive job.
+  "main": "custom-worker.ts",
   "compatibility_date": "2026-12-01",
   // nodejs_compat lets Next.js use Node.js APIs inside the Worker
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -20,6 +21,12 @@
       "service": "zombified"
     }
   ],
+  // Cron Triggers (free plan includes 5). "0 6 * * *" = every day at 06:00 UTC.
+  // Runs the `scheduled` handler in custom-worker.ts, which pings Supabase so
+  // the free project never pauses for inactivity.
+  "triggers": {
+    "crons": ["0 6 * * *"]
+  },
   "observability": {
     // Free request logs in the Cloudflare dashboard
     "enabled": true

@@ -2,7 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Inter, Lora, Special_Elite } from "next/font/google";
 import Header from "@/components/Header";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // next/font downloads these fonts at build time and serves them from our own
@@ -33,12 +33,15 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  // Share-preview image: public/og-image.png (1200×630). It's a plain file,
+  // so Cloudflare serves it without running any code (free and instant).
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     locale: "en_US",
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: `${SITE_NAME}: a survivor's journal of zombie stories` }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE] },
 };
 
 export const viewport: Viewport = {

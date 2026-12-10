@@ -16,7 +16,7 @@ import ReportButton from "@/components/ReportButton";
 import StoryBody from "@/components/StoryBody";
 import { getCurrentUser } from "@/lib/auth";
 import { getStory, hasLiked } from "@/lib/queries";
-import { hashString } from "@/lib/site";
+import { OG_IMAGE, hashString } from "@/lib/site";
 import { formatDate, plainExcerpt, readingMinutes, safeCoverUrl } from "@/lib/stories";
 
 export async function generateMetadata({
@@ -29,9 +29,9 @@ export async function generateMetadata({
   const description = plainExcerpt(story.body, 155);
   const author = story.author?.display_name;
   // Share image: the story's cover photo if it has one, otherwise the
-  // site-wide Zombified image (src/app/opengraph-image.tsx).
+  // site-wide Zombified image (public/og-image.png).
   const cover = safeCoverUrl(story.cover_url);
-  const images = cover ? [{ url: cover, alt: story.title }] : ["/opengraph-image"];
+  const images = cover ? [{ url: cover, alt: story.title }] : [OG_IMAGE];
   return {
     title: story.title,
     description,
@@ -39,7 +39,7 @@ export async function generateMetadata({
     alternates: { canonical: `/stories/${story.id}` },
     // Keep drafts out of search engines.
     robots: story.status === "draft" ? { index: false, follow: false } : undefined,
-    // Share previews (the image itself comes from opengraph-image.tsx).
+    // Share previews (title, description and image).
     openGraph: {
       type: "article",
       title: story.title,
