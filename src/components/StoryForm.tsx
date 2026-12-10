@@ -47,7 +47,7 @@ export default function StoryForm({ userId, action, story }: Props) {
       {state.error && (
         <p
           role="alert"
-          className="rounded-md border border-blood/50 bg-blood/10 px-4 py-3 text-sm text-blood-bright"
+          className="animate-rise rounded-sm border-l-4 border-blood bg-blood/15 px-4 py-3 font-type text-sm text-blood-bright"
         >
           {state.error}
         </p>
@@ -55,8 +55,8 @@ export default function StoryForm({ userId, action, story }: Props) {
 
       {/* Title */}
       <div>
-        <label htmlFor="title" className="mb-1 block text-sm font-medium">
-          Title
+        <label htmlFor="title" className="mb-1 block font-type text-xs uppercase tracking-[0.25em] text-muted">
+          Title of entry
         </label>
         <input
           id="title"
@@ -66,7 +66,7 @@ export default function StoryForm({ userId, action, story }: Props) {
           maxLength={TITLE_MAX}
           required
           placeholder="The Last Bus Out of Town"
-          className="w-full rounded-md border border-edge bg-surface px-3 py-2 font-serif text-lg outline-none focus:border-toxic"
+          className="w-full border-0 border-b-2 border-dashed border-edge bg-transparent px-0 py-2 font-type text-2xl text-paper outline-none transition-colors placeholder:text-muted/50 focus:border-blood focus-visible:outline-none sm:text-3xl"
         />
       </div>
 
@@ -80,8 +80,8 @@ export default function StoryForm({ userId, action, story }: Props) {
       {/* Body, with Write / Preview tabs */}
       <div>
         <div className="mb-1 flex items-end justify-between">
-          <label htmlFor="body" className="text-sm font-medium">
-            Story
+          <label htmlFor="body" className="font-type text-xs uppercase tracking-[0.25em] text-muted">
+            Your story
           </label>
           <div className="flex gap-1 text-sm" role="tablist">
             {(["write", "preview"] as const).map((t) => (
@@ -91,8 +91,8 @@ export default function StoryForm({ userId, action, story }: Props) {
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`rounded-md px-3 py-1 capitalize ${
-                  tab === t ? "bg-edge text-foreground" : "text-muted hover:text-foreground"
+                className={`rounded-t-md px-3 py-1 font-type text-xs uppercase tracking-wider transition-colors ${
+                  tab === t ? "paper text-ink" : "text-muted hover:text-foreground"
                 }`}
               >
                 {t}
@@ -112,12 +112,12 @@ export default function StoryForm({ userId, action, story }: Props) {
           required
           rows={18}
           placeholder={"It started with the sirens…\n\nTip: use **bold**, *italic*, and ## for headings."}
-          className={`w-full rounded-md border border-edge bg-surface px-3 py-2 font-serif text-base leading-relaxed outline-none focus:border-toxic ${
+          className={`lined-dark w-full rounded-sm border border-edge px-4 py-3 font-serif text-[1.05rem] leading-8 outline-none transition-colors placeholder:text-muted/50 focus:border-blood ${
             tab === "preview" ? "hidden" : ""
           }`}
         />
         {tab === "preview" && (
-          <div className="min-h-[20rem] rounded-md border border-edge bg-surface px-4 py-3">
+          <div className="min-h-[20rem] rounded-sm border border-edge bg-surface px-4 py-4">
             {body.trim() ? (
               <StoryBody markdown={body} />
             ) : (
@@ -125,15 +125,15 @@ export default function StoryForm({ userId, action, story }: Props) {
             )}
           </div>
         )}
-        <p className="mt-1 text-right text-xs text-muted">
+        <p className="mt-1 text-right font-type text-xs text-muted">
           {body.length.toLocaleString("en")} / {BODY_MAX.toLocaleString("en")} · Markdown supported
         </p>
       </div>
 
       {/* Tags */}
       <div>
-        <label htmlFor="tags" className="mb-1 block text-sm font-medium">
-          Tags <span className="text-muted">(up to {TAGS_MAX}, separated by commas)</span>
+        <label htmlFor="tags" className="mb-1 block font-type text-xs uppercase tracking-[0.25em] text-muted">
+          Tags <span className="normal-case tracking-normal">(up to {TAGS_MAX}, separated by commas)</span>
         </label>
         <input
           id="tags"
@@ -141,7 +141,7 @@ export default function StoryForm({ userId, action, story }: Props) {
           value={tags}
           onChange={(e) => setTags(e.target.value)}
           placeholder="outbreak, survival"
-          className="w-full rounded-md border border-edge bg-surface px-3 py-2 outline-none focus:border-toxic"
+          className="w-full border-0 border-b-2 border-dashed border-edge bg-transparent px-0 py-2 font-type text-foreground outline-none transition-colors placeholder:text-muted/50 focus:border-blood focus-visible:outline-none"
         />
         <div className="mt-2 flex flex-wrap gap-2">
           {SUGGESTED_TAGS.filter((t) => !currentTags.includes(t)).map((t) => (
@@ -149,7 +149,7 @@ export default function StoryForm({ userId, action, story }: Props) {
               key={t}
               type="button"
               onClick={() => addTag(t)}
-              className="rounded-full border border-edge px-2.5 py-0.5 text-xs text-muted hover:border-toxic hover:text-toxic"
+              className="paper rounded-sm px-2.5 py-0.5 font-type text-xs text-ink transition-transform hover:-translate-y-0.5 hover:rotate-[-2deg]"
             >
               + {t}
             </button>
@@ -159,13 +159,13 @@ export default function StoryForm({ userId, action, story }: Props) {
 
       {/* Buttons. The clicked button's name/value ("intent") tells the server
           whether to publish or keep it as a draft. */}
-      <div className="flex flex-col-reverse gap-3 border-t border-edge pt-6 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-3 border-t border-dashed border-edge pt-6 sm:flex-row sm:items-center sm:justify-end">
         <button
           type="submit"
           name="intent"
           value="draft"
           disabled={busy}
-          className="rounded-md border border-edge px-4 py-2 font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
+          className="btn-ghost disabled:opacity-50"
         >
           {story?.status === "published" ? "Unpublish (save as draft)" : "Save draft"}
         </button>
@@ -174,7 +174,7 @@ export default function StoryForm({ userId, action, story }: Props) {
           name="intent"
           value="publish"
           disabled={busy}
-          className="rounded-md bg-blood px-5 py-2 font-medium text-white transition-colors hover:bg-blood-bright disabled:opacity-50"
+          className="btn-stamp"
         >
           {pending ? "Saving…" : story?.status === "published" ? "Save changes" : "Publish"}
         </button>

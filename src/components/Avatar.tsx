@@ -1,14 +1,19 @@
-// Round profile picture, or the first letter of the name if there is no picture.
+// Profile picture (round, or square for polaroid frames), or the first
+// letter of the name if there is no picture.
 export default function Avatar({
   name,
   url,
   size = 28,
+  square = false,
 }: {
   name: string;
   url: string | null;
   size?: number;
+  square?: boolean; // square photo (for polaroids) instead of a circle
 }) {
-  const style = { width: size, height: size };
+  // Square mode fills its frame; round mode is exactly `size` pixels.
+  const shape = square ? "aspect-square w-full" : "rounded-full";
+  const style = square ? undefined : { width: size, height: size };
 
   if (url) {
     return (
@@ -22,7 +27,7 @@ export default function Avatar({
         height={size}
         style={style}
         referrerPolicy="no-referrer" // Google avatars can fail to load without this
-        className="shrink-0 rounded-full border border-edge object-cover"
+        className={`shrink-0 border border-edge object-cover ${shape}`}
       />
     );
   }
@@ -30,7 +35,7 @@ export default function Avatar({
     <span
       aria-hidden="true"
       style={{ ...style, fontSize: size * 0.42 }}
-      className="flex shrink-0 items-center justify-center rounded-full bg-blood font-bold text-white"
+      className={`flex shrink-0 items-center justify-center bg-blood font-type text-white ${shape}`}
     >
       {name.charAt(0).toUpperCase()}
     </span>

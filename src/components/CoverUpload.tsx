@@ -70,28 +70,34 @@ export default function CoverUpload({
 
   return (
     <div>
-      <span className="mb-1 block text-sm font-medium">
-        Cover image <span className="text-muted">(optional)</span>
+      <span className="mb-2 block font-type text-xs uppercase tracking-[0.25em] text-muted">
+        Cover photo <span className="normal-case tracking-normal">(optional)</span>
       </span>
 
       {/* This is what actually gets sent with the form */}
       <input type="hidden" name="cover_url" value={url ?? ""} />
 
       {url ? (
-        <div className="relative overflow-hidden rounded-md border border-edge">
+        <div className="polaroid relative mx-auto max-w-md -rotate-1 animate-rise">
+          <span aria-hidden="true" className="tape -top-3 left-1/2 -translate-x-1/2" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={url} alt="Cover preview" className="aspect-[2/1] w-full object-cover" />
           <button
             type="button"
             onClick={() => setUrl(null)}
-            className="absolute right-2 top-2 rounded-md bg-background/80 px-3 py-1 text-sm hover:bg-background"
+            className="absolute bottom-1 right-2 font-hand text-xl text-ink-muted hover:text-blood"
           >
-            Remove
+            remove ✕
           </button>
         </div>
       ) : (
-        <label className="flex aspect-[3/1] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-edge text-sm text-muted transition-colors hover:border-toxic hover:text-foreground">
-          {uploading ? "Uploading…" : "Click to choose an image (JPG, PNG or WebP, max 2 MB)"}
+        <label className="group flex aspect-[3/1] cursor-pointer flex-col items-center justify-center gap-1 rounded-sm border-2 border-dashed border-edge text-center transition-colors hover:border-toxic">
+          <span className="font-hand text-2xl text-muted transition-colors group-hover:text-toxic">
+            {uploading ? "developing the photo…" : "+ pin a photo here"}
+          </span>
+          <span className="font-type text-[0.7rem] uppercase tracking-widest text-muted/70">
+            JPG, PNG or WebP · max 2 MB
+          </span>
           <input
             type="file"
             accept={COVER_TYPES.join(",")}
@@ -102,7 +108,7 @@ export default function CoverUpload({
         </label>
       )}
 
-      {error && <p className="mt-2 text-sm text-blood-bright">{error}</p>}
+      {error && <p className="mt-2 font-type text-sm text-blood-bright">{error}</p>}
     </div>
   );
 }

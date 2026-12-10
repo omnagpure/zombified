@@ -19,8 +19,8 @@ export default function ReportButton({ signedIn, action }: Props) {
 
   if (state.status === "done") {
     return (
-      <p className="text-sm text-toxic" role="status">
-        Thanks for letting us know. We&apos;ll take a look.
+      <p className="font-hand text-2xl text-toxic" role="status">
+        thanks, survivor. we&apos;ll take a look.
       </p>
     );
   }
@@ -39,18 +39,18 @@ export default function ReportButton({ signedIn, action }: Props) {
         type="button"
         onClick={handleOpen}
         aria-expanded={open}
-        className="text-sm text-muted underline-offset-4 hover:text-blood-bright hover:underline"
+        className="font-type text-xs uppercase tracking-[0.2em] text-muted underline-offset-4 hover:text-blood-bright hover:underline"
       >
         ⚑ Report story
       </button>
 
       {open && (
-        <form action={formAction} className="mt-4 space-y-4 rounded-lg border border-edge bg-surface p-4">
+        <form action={formAction} className="paper paper-manila mt-4 animate-rise space-y-4 rounded-sm p-5 text-ink">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">What&apos;s wrong with this story?</legend>
+            <legend className="mb-3 font-type text-sm uppercase tracking-wider">Incident report: what&apos;s wrong?</legend>
             <div className="space-y-2">
               {REPORT_REASONS.map((r) => (
-                <label key={r.value} className="flex items-center gap-2 text-sm">
+                <label key={r.value} className="flex cursor-pointer items-center gap-2 text-sm">
                   <input type="radio" name="reason" value={r.value} required className="accent-blood" />
                   {r.label}
                 </label>
@@ -59,20 +59,20 @@ export default function ReportButton({ signedIn, action }: Props) {
           </fieldset>
 
           <div>
-            <label htmlFor="report-details" className="mb-1 block text-sm font-medium">
-              Details <span className="text-muted">(optional)</span>
+            <label htmlFor="report-details" className="mb-1 block font-type text-sm uppercase tracking-wider">
+              Details <span className="normal-case text-ink-muted">(optional)</span>
             </label>
             <textarea
               id="report-details"
               name="details"
               rows={3}
               maxLength={REPORT_DETAILS_MAX}
-              className="w-full rounded-md border border-edge bg-background px-3 py-2 text-sm outline-none focus:border-toxic"
+              className="w-full rounded-sm border border-ink/30 bg-paper/70 px-3 py-2 text-sm text-ink outline-none focus:border-blood"
             />
           </div>
 
           {state.status === "error" && (
-            <p role="alert" className="text-sm text-blood-bright">
+            <p role="alert" className="text-sm font-medium text-blood">
               {state.message}
             </p>
           )}
@@ -81,14 +81,14 @@ export default function ReportButton({ signedIn, action }: Props) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-1.5 text-sm text-muted hover:text-foreground"
+              className="px-3 py-1.5 font-type text-xs uppercase tracking-wider text-ink-muted hover:text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={pending}
-              className="rounded-md bg-blood px-4 py-1.5 text-sm font-medium text-white hover:bg-blood-bright disabled:opacity-50"
+              className="btn-stamp !py-1.5 text-xs"
             >
               {pending ? "Sending…" : "Send report"}
             </button>

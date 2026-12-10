@@ -16,7 +16,11 @@ export default async function WritePage() {
 
   return (
     <section className="mx-auto max-w-3xl">
-      <h1 className="mb-6 font-serif text-3xl font-bold">Write a story</h1>
+      <header className="mb-8 animate-rise">
+        <p className="font-type text-xs uppercase tracking-[0.3em] text-toxic">● New entry</p>
+        <h1 className="mt-2 font-type text-3xl text-paper sm:text-4xl">Write a story</h1>
+        <p className="mt-1 font-hand text-xl text-muted">write it down before you forget…</p>
+      </header>
       <StoryForm userId={user.id} action={createStory} />
     </section>
   );

@@ -12,9 +12,9 @@ export default function Pagination({
 }) {
   if (page <= 1 && !hasMore) return null; // only one page: show nothing
 
-  const linkClass = "rounded-md border border-edge px-4 py-2 hover:border-toxic";
+  const linkClass = "btn-ghost";
   return (
-    <nav aria-label="Pages" className="mt-8 flex items-center justify-between text-sm">
+    <nav aria-label="Pages" className="mt-10 flex items-center justify-between">
       {page > 1 ? (
         <Link href={hrefFor(page - 1)} className={linkClass}>
           ← Previous
@@ -22,7 +22,7 @@ export default function Pagination({
       ) : (
         <span />
       )}
-      <span className="text-muted">Page {page}</span>
+      <span className="font-hand text-2xl text-muted">page {page}</span>
       {hasMore ? (
         <Link href={hrefFor(page + 1)} className={linkClass}>
           Next →

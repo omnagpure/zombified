@@ -6,9 +6,15 @@
 // So a story can't inject scripts or styles into the page.
 import Markdown from "react-markdown";
 
-export default function StoryBody({ markdown }: { markdown: string }) {
+export default function StoryBody({
+  markdown,
+  dropCap = false,
+}: {
+  markdown: string;
+  dropCap?: boolean; // big red first letter (used on the reading page)
+}) {
   return (
-    <div className="story-body">
+    <div className={`story-body ${dropCap ? "drop-cap" : ""}`}>
       <Markdown
         // Only these elements may appear in a story. Anything else (images,
         // tables, raw HTML...) is dropped, but its text is kept.

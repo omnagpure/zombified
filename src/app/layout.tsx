@@ -1,42 +1,76 @@
-// The root layout wraps EVERY page: it sets fonts, colors and the header.
-import type { Metadata } from "next";
-import { Inter, Lora } from "next/font/google";
+// The root layout wraps EVERY page: it sets fonts, colors, the header and footer.
+import type { Metadata, Viewport } from "next";
+import { Caveat, Inter, Lora, Special_Elite } from "next/font/google";
 import Header from "@/components/Header";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// Clean sans-serif for the interface (buttons, menus, labels).
-// next/font downloads fonts at build time and serves them from our own site,
-// so there are no requests to Google when people visit.
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+// next/font downloads these fonts at build time and serves them from our own
+// site, so visitors make no requests to Google.
+
+// Clean sans-serif for small interface text (forms, hints).
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 // Readable serif for story text.
-const lora = Lora({
-  variable: "--font-lora",
+const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
+
+// Typewriter: titles, labels, buttons, stamps.
+const specialElite = Special_Elite({
+  variable: "--font-special-elite",
   subsets: ["latin"],
+  weight: "400",
 });
 
+// Handwriting: little notes scribbled in the margins.
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
+
 export const metadata: Metadata = {
+  // Lets Next.js turn relative image paths into full URLs for share previews.
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Zombified: zombie stories by the community",
-    template: "%s · Zombified", // e.g. "My Story · Zombified"
+    default: `${SITE_NAME}: zombie stories by the community`,
+    template: `%s · ${SITE_NAME}`, // e.g. "My Story · Zombified"
   },
-  description:
-    "Write and share zombie stories. Read the most popular tales of the undead.",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0c0b09", // colors the browser bar on phones
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${lora.variable} h-full`}>
-      <body className="flex min-h-full flex-col font-sans antialiased">
+    <html
+      lang="en"
+      className={`${inter.variable} ${lora.variable} ${specialElite.variable} ${caveat.variable} h-full`}
+    >
+      {/* "atmosphere" adds the drifting fog and film grain (see globals.css) */}
+      <body className="atmosphere relative flex min-h-full flex-col font-sans antialiased">
+        {/* Lets keyboard users jump past the header */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-3 focus:py-2 focus:text-ink"
+        >
+          Skip to content
+        </a>
         <Header />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
           {children}
         </main>
-        <footer className="border-t border-edge py-6 text-center text-sm text-muted">
-          © {new Date().getFullYear()} Zombified. Stay alive out there.
+        <footer className="mt-16 border-t border-dashed border-edge py-8 text-center">
+          <p className="font-type text-xs uppercase tracking-[0.3em] text-muted">
+            — Transmission ends —
+          </p>
+          <p className="mt-2 font-hand text-xl text-muted">
+            stay quiet. stay alive. © {new Date().getFullYear()} Zombified
+          </p>
         </footer>
       </body>
     </html>

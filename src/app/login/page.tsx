@@ -30,36 +30,60 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   }
 
   return (
-    <section className="mx-auto max-w-sm py-16 text-center">
-      <h1 className="font-serif text-3xl font-bold">Join the survivors</h1>
-      <p className="mt-3 text-muted">
-        Sign in to write stories and like your favourites.
-      </p>
+    // Designed as a "survivor registration card" from a relief camp.
+    <section className="mx-auto max-w-md py-8 sm:py-14">
+      <div className="paper relative -rotate-1 animate-rise rounded-sm px-6 pb-8 pt-10 sm:px-8">
+        <span aria-hidden="true" className="tape -top-3 left-8 -rotate-3" />
+        <span aria-hidden="true" className="tape -top-3 right-8 rotate-6" />
 
-      {errorMessage && (
-        <p
-          role="alert"
-          className="mt-6 rounded-md border border-blood/50 bg-blood/10 px-4 py-3 text-sm text-blood-bright"
-        >
-          {errorMessage}
+        <p className="font-type text-xs uppercase tracking-[0.3em] text-ink-muted">
+          Relief camp · Form Z-1
         </p>
-      )}
+        <h1 className="mt-2 font-type text-2xl text-ink sm:text-3xl">Survivor registration</h1>
 
-      <form action={signInWithGoogle} className="mt-8">
-        {/* Where to go after signing in */}
-        <input type="hidden" name="next" value={next} />
-        <button
-          type="submit"
-          className="inline-flex w-full items-center justify-center gap-3 rounded-md bg-foreground px-4 py-3 font-medium text-background transition-opacity hover:opacity-90"
-        >
-          <GoogleIcon />
-          Continue with Google
-        </button>
-      </form>
+        {/* Fake form lines, just for looks */}
+        <div aria-hidden="true" className="mt-6 flex gap-4">
+          {/* Empty photo box with a "PENDING" stamp across it */}
+          <div className="relative flex h-20 w-16 shrink-0 items-center justify-center border-2 border-dashed border-ink/30 font-hand text-ink-muted">
+            photo
+            <span className="stamp absolute -rotate-[18deg] bg-paper/60 text-[0.6rem] text-blood">Pending</span>
+          </div>
+          <div className="flex-1 space-y-3 pt-1 font-type text-xs text-ink-muted">
+            <p className="border-b border-ink/30 pb-1">NAME: ____________</p>
+            <p className="border-b border-ink/30 pb-1">STATUS: not bitten (yet)</p>
+            <p className="border-b border-ink/30 pb-1">SKILLS: storytelling</p>
+          </div>
+        </div>
 
-      <p className="mt-6 text-xs text-muted">
-        We only use your Google name and picture for your author profile.
-      </p>
+        <p className="mt-6 font-serif text-ink/85">
+          Sign in to write your own stories and like the ones that kept you up at night.
+        </p>
+
+        {errorMessage && (
+          <p
+            role="alert"
+            className="mt-5 border-l-4 border-blood bg-blood/10 px-4 py-3 font-type text-sm text-blood"
+          >
+            {errorMessage}
+          </p>
+        )}
+
+        <form action={signInWithGoogle} className="mt-6">
+          {/* Where to go after signing in */}
+          <input type="hidden" name="next" value={next} />
+          <button
+            type="submit"
+            className="group inline-flex w-full items-center justify-center gap-3 rounded-sm border-2 border-ink bg-white px-4 py-3 font-type text-sm uppercase tracking-wider text-ink shadow-[4px_4px_0_var(--color-ink)] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-blood)] active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-ink)]"
+          >
+            <GoogleIcon />
+            Continue with Google
+          </button>
+        </form>
+
+        <p className="mt-5 font-hand text-lg leading-tight text-ink-muted">
+          we only use your Google name and picture for your author page. nothing else.
+        </p>
+      </div>
     </section>
   );
 }

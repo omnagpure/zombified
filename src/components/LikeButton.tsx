@@ -2,6 +2,7 @@
 // Heart button with a like counter.
 // It updates the screen immediately ("optimistic update") and then saves on
 // the server. If saving fails, it switches back.
+// Liking also plays a little animation: the heart pops and blood drops fly out.
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { setLike } from "@/app/stories/like-actions";
@@ -14,10 +15,15 @@ type Props = {
   signedIn: boolean;
 };
 
+// Directions (in degrees) the drops fly out in.
+const DROP_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+
 export default function LikeButton({ storyId, initialLiked, initialCount, signedIn }: Props) {
   const [liked, setLiked] = useState(initialLiked);
   const [count, setCount] = useState(initialCount);
   const [error, setError] = useState(false);
+  // Changing this number restarts the animation (React re-creates the drops).
+  const [burst, setBurst] = useState(0);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const pathname = usePathname();
@@ -35,6 +41,7 @@ export default function LikeButton({ storyId, initialLiked, initialCount, signed
     setLiked(next);
     setCount((c) => Math.max(0, c + (next ? 1 : -1)));
     setError(false);
+    if (next) setBurst((b) => b + 1);
 
     // ...then save.
     startTransition(async () => {
@@ -53,24 +60,38 @@ export default function LikeButton({ storyId, initialLiked, initialCount, signed
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={handleClick}
         disabled={pending}
         aria-pressed={liked}
         aria-label={liked ? "Unlike this story" : "Like this story"}
-        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+        className={`group inline-flex items-center gap-2.5 rounded-full border-2 px-5 py-2.5 font-type text-sm uppercase tracking-wider transition-all duration-200 active:scale-95 ${
           liked
-            ? "border-blood bg-blood/15 text-blood-bright"
+            ? "border-blood bg-blood/20 text-blood-bright shadow-[0_0_24px_-4px_rgb(224_53_59/0.6)]"
             : "border-edge text-muted hover:border-blood hover:text-foreground"
         }`}
       >
-        <HeartIcon filled={liked} />
-        <span>{count.toLocaleString("en")}</span>
+        <span className="relative inline-flex">
+          <HeartIcon
+            key={burst} // new key = animation plays again
+            filled={liked}
+            className={`h-6 w-6 transition-transform group-hover:scale-110 ${burst > 0 && liked ? "heart-pop" : ""}`}
+          />
+          {burst > 0 && liked && (
+            <span key={`drops-${burst}`} aria-hidden="true">
+              {DROP_ANGLES.map((a) => (
+                <span key={a} className="drop" style={{ "--a": `${a}deg` } as React.CSSProperties} />
+              ))}
+            </span>
+          )}
+        </span>
+        <span className="tabular-nums">{count.toLocaleString("en")}</span>
         <span className="sr-only">likes</span>
+        <span aria-hidden="true">{liked ? "Felt it" : "Feel it"}</span>
       </button>
-      {error && <span className="text-sm text-blood-bright">Couldn&apos;t save. Try again.</span>}
+      {error && <span className="font-hand text-xl text-blood-bright">couldn&apos;t save, try again</span>}
     </div>
   );
 }

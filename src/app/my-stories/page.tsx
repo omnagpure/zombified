@@ -16,32 +16,31 @@ export default async function MyStoriesPage() {
 
   return (
     <section className="mx-auto max-w-3xl">
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <header className="mb-10 flex flex-wrap items-end justify-between gap-4 animate-rise">
         <div>
-          <h1 className="font-serif text-3xl font-bold">My stories</h1>
-          <Link href={`/authors/${user.id}`} className="text-sm text-muted hover:text-toxic hover:underline">
-            View my public page →
+          <p className="font-type text-xs uppercase tracking-[0.3em] text-toxic">● Your journal</p>
+          <h1 className="mt-2 font-type text-3xl text-paper sm:text-4xl">My stories</h1>
+          <Link href={`/authors/${user.id}`} className="font-hand text-xl text-muted hover:text-toxic">
+            see my public survivor file →
           </Link>
         </div>
-        <Link
-          href="/write"
-          className="rounded-md bg-blood px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blood-bright"
-        >
-          New story
+        <Link href="/write" className="btn-stamp">
+          + New entry
         </Link>
-      </div>
+      </header>
 
       {stories.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-edge py-16 text-center">
-          <p className="text-muted">You haven&apos;t written anything yet.</p>
-          <Link href="/write" className="mt-3 inline-block text-toxic hover:underline">
-            Write your first story →
+        <div className="paper mx-auto max-w-md rotate-1 px-6 py-10 text-center">
+          <p className="font-type text-lg text-ink">Your journal is empty.</p>
+          <p className="mt-2 font-hand text-2xl text-ink-muted">every survivor has a story. what&apos;s yours?</p>
+          <Link href="/write" className="btn-stamp mt-6">
+            Write your first story
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          {stories.map((story) => (
-            <StoryCard key={story.id} story={story} showStatus />
+        <div className="space-y-10">
+          {stories.map((story, i) => (
+            <StoryCard key={story.id} story={story} index={i} showStatus />
           ))}
         </div>
       )}

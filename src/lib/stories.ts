@@ -185,3 +185,14 @@ export const REPORT_REASONS = [
 ] as const;
 
 export const REPORT_DETAILS_MAX = 500;
+
+// Story text as one plain line (Markdown symbols removed), cut to `max`
+// characters. Used for search engine descriptions and share previews.
+export function plainExcerpt(body: string, max: number): string {
+  const text = body
+    .replace(/[#*_>`~\[\]()]/g, "")
+    .replace(/^-{3,}$/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}

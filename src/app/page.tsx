@@ -6,12 +6,14 @@
 import Link from "next/link";
 import Pagination, { parsePage } from "@/components/Pagination";
 import StoryCard from "@/components/StoryCard";
-import { FEEDS, getFeed, type Feed } from "@/lib/queries";
+import { FEEDS, PAGE_SIZE, getFeed, type Feed } from "@/lib/queries";
+import { daysSinceOutbreak } from "@/lib/site";
 
-const TAB_LABELS: Record<Feed, string> = {
-  popular: "Popular",
-  new: "New",
-  top: "Top",
+// Each feed is a paper index tab: a label plus a scribbled note.
+const TABS: Record<Feed, { label: string; note: string }> = {
+  popular: { label: "Popular", note: "spreading fast" },
+  new: { label: "New", note: "fresh bites" },
+  top: { label: "Top", note: "legends" },
 };
 
 // Builds a link to a feed + page, leaving out the defaults for tidy URLs.
@@ -31,58 +33,141 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const page = parsePage(params.page);
 
   const { stories, hasMore } = await getFeed(feed, page);
+  // Rank numbers only make sense for ranked feeds.
+  const ranked = feed !== "new";
 
   return (
     <div className="mx-auto max-w-3xl">
-      {/* Intro, only on the first page */}
-      {page === 1 && (
-        <section className="py-8 text-center sm:py-12">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">
-            The dead are <span className="text-blood">rising</span>.
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-muted">
-            Write your zombie story. Read the most popular tales from survivors
-            around the world.
-          </p>
-        </section>
-      )}
+      {page === 1 && <Hero />}
 
-      {/* Feed tabs */}
-      <nav aria-label="Story feeds" className="mb-6 flex gap-1 border-b border-edge">
-        {FEEDS.map((f) => (
-          <Link
-            key={f}
-            href={feedHref(f)}
-            aria-current={f === feed ? "page" : undefined}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
-              f === feed
-                ? "border-blood text-foreground"
-                : "border-transparent text-muted hover:text-foreground"
-            }`}
-          >
-            {TAB_LABELS[f]}
-          </Link>
-        ))}
+      {/* Feed tabs, like the divider tabs sticking out of a binder */}
+      <nav aria-label="Story feeds" className="relative z-10 flex items-end gap-1.5 px-2 sm:gap-2">
+        {FEEDS.map((f, i) => {
+          const active = f === feed;
+          return (
+            <Link
+              key={f}
+              href={feedHref(f)}
+              aria-current={active ? "page" : undefined}
+              className={`group relative rounded-t-md px-3 pt-2 pb-2.5 transition-all duration-300 sm:px-5 ${
+                active
+                  ? "paper -mb-px pb-3.5 text-ink"
+                  : "bg-paper-dark/25 text-muted hover:-translate-y-1 hover:bg-paper-dark/40 hover:text-foreground"
+              }`}
+              style={{ transform: active ? `rotate(${i - 1}deg)` : undefined }}
+            >
+              <span className="block font-type text-sm uppercase tracking-widest sm:text-base">
+                {TABS[f].label}
+              </span>
+              <span
+                className={`block font-hand text-base leading-none ${active ? "text-blood" : "text-muted/80"}`}
+              >
+                {TABS[f].note}
+              </span>
+            </Link>
+          );
+        })}
       </nav>
 
-      {stories.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-edge py-16 text-center">
-          <p className="text-muted">
-            {page === 1 ? "No stories yet. The streets are quiet… too quiet." : "No more stories here."}
-          </p>
-          <Link href={page === 1 ? "/write" : feedHref(feed)} className="mt-3 inline-block text-toxic hover:underline">
-            {page === 1 ? "Be the first to write one →" : "← Back to the first page"}
+      {/* The "desk" area the cards lie on */}
+      <section className="rounded-md border border-edge bg-surface/60 px-3 pb-8 pt-10 shadow-[inset_0_2px_30px_rgb(0_0_0/0.6)] sm:px-8">
+        {stories.length === 0 ? (
+          <EmptyFeed firstPage={page === 1} backHref={feedHref(feed)} />
+        ) : (
+          <div className="space-y-10">
+            {stories.map((story, i) => (
+              <StoryCard
+                key={story.id}
+                story={story}
+                index={i}
+                rank={ranked ? (page - 1) * PAGE_SIZE + i + 1 : undefined}
+              />
+            ))}
+          </div>
+        )}
+
+        <Pagination page={page} hasMore={hasMore} hrefFor={(p) => feedHref(feed, p)} />
+      </section>
+    </div>
+  );
+}
+
+// Big headline, the outbreak day counter and the call to action.
+function Hero() {
+  const day = daysSinceOutbreak();
+  return (
+    <section className="relative mb-12 grid items-center gap-8 pt-4 sm:grid-cols-[1fr_auto] sm:pt-8">
+      <div className="animate-rise">
+        <p className="font-type text-xs uppercase tracking-[0.35em] text-toxic">
+          ● Survivor&apos;s log · Entry open
+        </p>
+        <h1 className="mt-4 font-type text-[2.6rem] leading-[1.05] text-paper sm:text-6xl">
+          The dead are{" "}
+          <span className="relative inline-block text-blood-bright">
+            rising
+            {/* hand-drawn underline */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 20"
+              preserveAspectRatio="none"
+              className="absolute -bottom-2 left-0 h-3 w-full text-blood"
+            >
+              <path d="M2 14 C 40 4, 80 18, 120 9 S 185 6, 198 12" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+          </span>
+          .
+        </h1>
+        <p className="mt-6 max-w-md font-serif text-lg leading-relaxed text-foreground/80">
+          Every survivor has a story. Write yours down before it&apos;s too late, and read
+          the tales other survivors left behind.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center gap-4">
+          <Link href="/write" className="btn-stamp">
+            Start your entry
           </Link>
+          <span className="-rotate-3 font-hand text-2xl text-muted">← it only takes a pencil</span>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {stories.map((story) => (
-            <StoryCard key={story.id} story={story} />
+      </div>
+
+      {/* Day counter: a scrap of paper taped to the desk */}
+      <div
+        className="paper relative mx-auto w-52 -rotate-3 px-5 pb-5 pt-6 text-center animate-rise sm:mx-0"
+        style={{ animationDelay: "150ms" }}
+      >
+        <span aria-hidden="true" className="tape -top-3 left-1/2 -translate-x-1/2 rotate-2" />
+        <p className="font-type text-xs uppercase tracking-[0.25em] text-ink-muted">Day</p>
+        <p className="font-type text-5xl text-blood">{day.toLocaleString("en")}</p>
+        <p className="mt-1 font-type text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">
+          since the outbreak
+        </p>
+        {/* Tally marks drawn with lines */}
+        <div aria-hidden="true" className="mt-3 flex justify-center gap-3">
+          {[0, 1, 2].map((g) => (
+            <span key={g} className="relative flex gap-[3px]">
+              {[0, 1, 2, 3].map((l) => (
+                <span key={l} className="h-6 w-[2px] rounded bg-ink/70" />
+              ))}
+              <span className="absolute left-[-3px] top-1/2 h-[2px] w-[calc(100%+6px)] -rotate-[25deg] rounded bg-blood/80" />
+            </span>
           ))}
         </div>
-      )}
+      </div>
+    </section>
+  );
+}
 
-      <Pagination page={page} hasMore={hasMore} hrefFor={(p) => feedHref(feed, p)} />
+function EmptyFeed({ firstPage, backHref }: { firstPage: boolean; backHref: string }) {
+  return (
+    <div className="paper mx-auto max-w-md -rotate-1 px-6 py-10 text-center">
+      <p className="font-type text-lg text-ink">
+        {firstPage ? "No entries yet." : "No more pages here."}
+      </p>
+      <p className="mt-2 font-hand text-2xl text-ink-muted">
+        {firstPage ? "the streets are quiet… too quiet." : "the rest were lost."}
+      </p>
+      <Link href={firstPage ? "/write" : backHref} className="btn-stamp mt-6">
+        {firstPage ? "Write the first one" : "Back to page 1"}
+      </Link>
     </div>
   );
 }

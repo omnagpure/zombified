@@ -1,44 +1,354 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   ZOMBIFIED: "Survivor's journal" design
+   The site is a dark desk at night. Stories are scraps of paper on it:
+   index cards, notebook pages and case files, held down with tape.
+   ===================================================================== */
+
 /*
-  Zombified color palette.
-  Use these in Tailwind classes, e.g. bg-background, text-blood, border-edge.
+  Colors and fonts. Use them in Tailwind classes, e.g. bg-paper,
+  text-blood, font-type, border-edge.
 */
 @theme {
-  --color-background: #0a0a0b; /* near-black page background */
-  --color-surface: #141416; /* cards, header */
-  --color-edge: #26262b; /* borders and dividers */
-  --color-foreground: #e8e6e3; /* main text (soft off-white, easy on the eyes) */
-  --color-muted: #9a978f; /* secondary text */
-  --color-blood: #b3121f; /* blood-red accent (buttons, logo) */
-  --color-blood-bright: #e0303d; /* hover state for blood-red */
-  --color-toxic: #7cff4f; /* toxic-green accent (highlights, likes) */
+  /* The desk (dark) */
+  --color-background: #0c0b09; /* warm near-black */
+  --color-surface: #16140f; /* slightly lighter panels */
+  --color-edge: #2e2a22; /* borders */
+  --color-foreground: #ece5d6; /* main text on dark: soft cream, not pure white */
+  --color-muted: #a59d8c; /* secondary text on dark */
 
-  /* Fonts are loaded in src/app/layout.tsx */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  /* Ink and blood */
+  --color-blood: #a3141c; /* dried blood: buttons, stamps */
+  --color-blood-bright: #e0353b; /* fresh blood: hover, hearts */
+  --color-toxic: #a2ff63; /* toxic green: highlights, links */
+
+  /* Paper */
+  --color-paper: #ebe3d0; /* aged paper */
+  --color-paper-dark: #d8cba8; /* older, yellowed paper */
+  --color-manila: #d9be86; /* case-file folders */
+  --color-ink: #231e17; /* text on paper */
+  --color-ink-muted: #625846; /* secondary text on paper */
+  --color-pencil-blue: #8fa7c4; /* ruled lines on index cards */
+
+  /* Fonts (loaded in src/app/layout.tsx) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif; /* small UI text */
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif; /* story text */
+  --font-type: var(--font-special-elite), ui-monospace, monospace; /* typewriter */
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive; /* handwriting */
+
+  /* Animations (used as e.g. animate-rise) */
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; /* "backwards" (not "both") so hover effects still work after it ends */
+  --animate-flicker: flicker 7s infinite;
+  --animate-blink: blink 1s steps(1) infinite;
 }
 
 html {
   color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--color-background);
+  background-color: var(--color-background);
   color: var(--color-foreground);
+  /* Rotated paper cards must never cause sideways scrolling on phones */
+  overflow-x: clip;
 }
 
-/* Text selection in toxic green */
 ::selection {
-  background: var(--color-toxic);
-  color: var(--color-background);
+  background: var(--color-blood);
+  color: var(--color-paper);
 }
 
-/*
-  Story text. Built for comfortable reading, especially on phones:
-  serif font, 18px+ text, generous line height, high (but not harsh) contrast.
-  Width is limited by the page (max-w-2xl, about 65 characters per line).
-*/
+/* Keyboard users see a clear focus ring everywhere */
+:focus-visible {
+  outline: 2px dashed var(--color-toxic);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------
+   Atmosphere: drifting fog + film grain behind everything.
+   Fixed layers that ignore the mouse (pointer-events: none).
+   --------------------------------------------------------------------- */
+.atmosphere::before,
+.atmosphere::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Fog: two soft glows (sickly green + blood red) slowly drifting */
+.atmosphere::before {
+  background:
+    radial-gradient(40% 30% at 20% 30%, rgb(162 255 99 / 0.05), transparent 70%),
+    radial-gradient(35% 30% at 80% 70%, rgb(163 20 28 / 0.09), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, rgb(236 229 214 / 0.035), transparent 70%);
+  animation: fog 40s ease-in-out infinite alternate;
+}
+/* Grain: an SVG noise pattern, very faint */
+.atmosphere::after {
+  inset: 0;
+  z-index: 100;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------------
+   Paper. Add `paper` to any element to make it look like aged paper.
+   --------------------------------------------------------------------- */
+.paper {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  /* Uneven aging: darker edges, a faint stain */
+  background-image:
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(120 90 40 / 0.18)),
+    radial-gradient(18% 14% at 85% 80%, rgb(140 90 30 / 0.12), transparent 70%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.4) inset,
+    0 10px 25px -8px rgb(0 0 0 / 0.7),
+    0 2px 4px rgb(0 0 0 / 0.5);
+}
+
+/* Index card: blue ruled lines + red margin line */
+.paper-index {
+  background-color: #f1ece0;
+  background-image:
+    linear-gradient(90deg, transparent 2.6rem, rgb(200 40 40 / 0.45) 2.6rem, rgb(200 40 40 / 0.45) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)),
+    linear-gradient(transparent 2.15rem, rgb(200 40 40 / 0.35) 2.15rem, rgb(200 40 40 / 0.35) calc(2.15rem + 1px), transparent calc(2.15rem + 1px)),
+    repeating-linear-gradient(transparent 0 calc(1.6rem - 1px), rgb(143 167 196 / 0.45) calc(1.6rem - 1px) 1.6rem),
+    radial-gradient(120% 90% at 50% 40%, transparent 60%, rgb(120 90 40 / 0.14));
+  background-position: 0 0, 0 0, 0 0.6rem, 0 0;
+}
+
+/* Notebook page: spiral holes down the left side */
+.paper-notebook {
+  background-image:
+    radial-gradient(circle at 0.9rem 50%, var(--color-background) 0.32rem, rgb(0 0 0 / 0.25) 0.38rem, transparent 0.42rem),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(120 90 40 / 0.18));
+  background-size: 1.8rem 1.6rem, 100% 100%;
+  background-repeat: repeat-y, no-repeat;
+}
+
+/* Torn bottom edge: a zigzag in the desk color "bites" the paper */
+.torn-bottom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 10px;
+  background:
+    linear-gradient(-45deg, var(--color-background) 5px, transparent 0) 0 5px / 10px 10px repeat-x,
+    linear-gradient(45deg, var(--color-background) 5px, transparent 0) 0 5px / 10px 10px repeat-x;
+  pointer-events: none;
+}
+
+/* Manila case file */
+.paper-manila {
+  background-color: var(--color-manila);
+  background-image:
+    radial-gradient(120% 90% at 50% 40%, transparent 50%, rgb(90 60 20 / 0.25)),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.015) 0 2px, transparent 2px 5px);
+}
+
+/* Dark lined paper for the story editor (lines match leading-8 = 2rem) */
+.lined-dark {
+  background-color: var(--color-surface);
+  background-image: repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgb(236 229 214 / 0.07) calc(2rem - 1px) 2rem);
+  background-position: 0 0.75rem; /* lines up with the textarea's top padding */
+  background-attachment: local; /* lines scroll with the text */
+}
+
+/* A strip of masking tape. Place inside a `relative` element. */
+.tape {
+  position: absolute;
+  width: 6.5rem;
+  height: 1.6rem;
+  background: rgb(232 222 190 / 0.72);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  /* Jagged torn ends */
+  clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 80%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 20%);
+  z-index: 2;
+}
+
+/* Rubber stamp text. Color comes from the `color` (text-*) class. */
+.stamp {
+  display: inline-block;
+  font-family: var(--font-type);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  padding: 0.15em 0.55em;
+  line-height: 1.3;
+  /* Patchy ink */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-size: 120px 60px;
+}
+
+/* Buttons that look like an ink stamp being pressed */
+.btn-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-type);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--color-blood);
+  color: #fff4ea;
+  border-radius: 3px;
+  padding: 0.6rem 1.1rem;
+  box-shadow: 0 3px 0 #5c0a0f, 0 6px 14px -4px rgb(163 20 28 / 0.6);
+  transition: transform 0.12s, box-shadow 0.12s, background-color 0.2s;
+}
+.btn-stamp:hover {
+  background: var(--color-blood-bright);
+  transform: translateY(-1px) rotate(-0.5deg);
+}
+.btn-stamp:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #5c0a0f, 0 2px 6px -2px rgb(163 20 28 / 0.6);
+}
+.btn-stamp:disabled {
+  opacity: 0.55;
+  transform: none;
+}
+
+/* Secondary button: an outlined paper label */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-type);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  border: 1px dashed var(--color-edge);
+  border-radius: 3px;
+  padding: 0.5rem 0.9rem;
+  transition: color 0.2s, border-color 0.2s, transform 0.12s;
+}
+.btn-ghost:hover {
+  color: var(--color-foreground);
+  border-color: var(--color-muted);
+}
+.btn-ghost:active {
+  transform: translateY(1px);
+}
+
+/* ---------------------------------------------------------------------
+   Story cards ("scraps" on the desk): tilted, and they straighten and
+   lift when you hover or tap. The tilt is set per card with --tilt.
+   --------------------------------------------------------------------- */
+.scrap {
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
+}
+.scrap:hover,
+.scrap:focus-within {
+  transform: rotate(0deg) translateY(-6px) scale(1.012);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.4) inset,
+    0 26px 40px -14px rgb(0 0 0 / 0.85),
+    0 4px 8px rgb(0 0 0 / 0.5);
+}
+.scrap:active {
+  transform: rotate(0deg) translateY(-2px) scale(0.995);
+}
+
+/* Polaroid photo frame for cover images */
+.polaroid {
+  background: #f7f4ec;
+  padding: 0.45rem 0.45rem 1.6rem;
+  box-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.6);
+}
+
+/* ---------------------------------------------------------------------
+   Animations
+   --------------------------------------------------------------------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(var(--tilt, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+}
+@keyframes fog {
+  from { transform: translate3d(-4%, -2%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.1); }
+}
+/* A failing light bulb: mostly on, with occasional stutters */
+@keyframes flicker {
+  0%, 89%, 93%, 96%, 100% { opacity: 1; }
+  90%, 94% { opacity: 0.35; }
+  91% { opacity: 0.85; }
+  95% { opacity: 0.5; }
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+/* Like button: each blood drop flies out along its own angle */
+@keyframes splatter {
+  0% { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-34px) scale(0.3); opacity: 0; }
+}
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.45) rotate(-8deg); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.heart-pop { animation: heart-pop 0.45s ease-out; }
+.drop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 9px;
+  margin: -4px 0 0 -3px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--color-blood-bright);
+  animation: splatter 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+/* Skeleton shimmer for loading screens */
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.03) 25%, rgb(255 255 255 / 0.09) 50%, rgb(255 255 255 / 0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* People who switched on "reduce motion" on their phone/computer get a
+   calm, still site: no fog drift, flicker, tilting or flying drops. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Story text. Built for comfortable reading, especially on phones:
+   serif font, 18px+ text, generous line height, high (but not harsh)
+   contrast. Width is limited by the page (about 65 characters per line).
+   --------------------------------------------------------------------- */
 .story-body {
   font-family: var(--font-serif);
   font-size: 1.125rem; /* 18px */
@@ -54,13 +364,30 @@ body {
 .story-body > * + * {
   margin-top: 1.25em;
 }
+/* Big blood-red typewriter first letter (only on the reading page).
+   flow-root keeps the big letter inside the first paragraph, so a short
+   first line doesn't push into the next paragraph. */
+.story-body.drop-cap > p:first-child {
+  display: flow-root;
+}
+.story-body.drop-cap > p:first-child::first-letter {
+  float: left;
+  font-family: var(--font-type);
+  font-size: 3.6em;
+  line-height: 0.85;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--color-blood-bright);
+  text-shadow: 2px 2px 0 rgb(0 0 0 / 0.6);
+}
 .story-body h1,
 .story-body h2,
 .story-body h3,
 .story-body h4 {
-  font-weight: 700;
+  font-family: var(--font-type);
+  font-weight: 400;
   line-height: 1.3;
   margin-top: 2em;
+  letter-spacing: 0.02em;
 }
 .story-body h1 { font-size: 1.6em; }
 .story-body h2 { font-size: 1.35em; }
@@ -89,24 +416,25 @@ body {
   text-align: center;
   margin: 2.5em 0;
 }
-/* Scene breaks (---) show as three red dots */
+/* Scene breaks (---) show as three red marks */
 .story-body hr::after {
-  content: "• • •";
+  content: "✕ ✕ ✕";
   color: var(--color-blood);
-  letter-spacing: 0.5em;
+  letter-spacing: 0.8em;
+  font-size: 0.8em;
 }
 .story-body code {
-  font-family: ui-monospace, monospace;
-  font-size: 0.85em;
+  font-family: var(--font-type);
+  font-size: 0.9em;
   background: var(--color-surface);
   border: 1px solid var(--color-edge);
-  border-radius: 4px;
+  border-radius: 3px;
   padding: 0.1em 0.35em;
 }
 .story-body pre {
   background: var(--color-surface);
   border: 1px solid var(--color-edge);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 1em;
   overflow-x: auto;
 }

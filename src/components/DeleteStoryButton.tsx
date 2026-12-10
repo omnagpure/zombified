@@ -7,7 +7,7 @@ export default function DeleteStoryButton({ storyId }: { storyId: string }) {
   const [pending, startTransition] = useTransition();
 
   function handleClick() {
-    if (!window.confirm("Delete this story forever? This can't be undone.")) return;
+    if (!window.confirm("Burn this story forever? This can't be undone.")) return;
     startTransition(async () => {
       await deleteStory(storyId);
     });
@@ -18,9 +18,9 @@ export default function DeleteStoryButton({ storyId }: { storyId: string }) {
       type="button"
       onClick={handleClick}
       disabled={pending}
-      className="rounded-md border border-edge px-3 py-1.5 text-sm text-muted transition-colors hover:border-blood hover:text-blood-bright disabled:opacity-50"
+      className="btn-ghost hover:!border-blood hover:!text-blood-bright disabled:opacity-50"
     >
-      {pending ? "Deleting…" : "Delete"}
+      {pending ? "Burning…" : "✕ Delete"}
     </button>
   );
 }
