@@ -1,7 +1,9 @@
 // The root layout wraps EVERY page: it sets fonts, colors, the header and footer.
 import type { Metadata, Viewport } from "next";
 import { Caveat, Inter, Lora, Special_Elite } from "next/font/google";
+import { cookies } from "next/headers";
 import Header from "@/components/Header";
+import { parsePrefs, prefsToDataAttributes } from "@/lib/reading-prefs";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -48,10 +50,16 @@ export const viewport: Viewport = {
   themeColor: "#0c0b09", // colors the browser bar on phones
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Reading comfort settings (text size, font, effects) from the visitor's
+  // cookies, as data attributes on <html>. See src/lib/reading-prefs.ts.
+  const cookieStore = await cookies();
+  const prefAttrs = prefsToDataAttributes(parsePrefs((name) => cookieStore.get(name)?.value));
+
   return (
     <html
       lang="en"
+      {...prefAttrs}
       className={`${inter.variable} ${lora.variable} ${specialElite.variable} ${caveat.variable} h-full`}
     >
       {/* "atmosphere" adds the drifting fog and film grain (see globals.css) */}

@@ -443,3 +443,28 @@ body {
   padding: 0;
   background: none;
 }
+
+/* ---------------------------------------------------------------------
+   Reading comfort settings (chosen on /settings, stored in cookies and
+   put on <html> by the root layout; see src/lib/reading-prefs.ts).
+   --------------------------------------------------------------------- */
+/* Story text size. Default (no attribute) = 18px, or 19px on big screens. */
+html[data-text="sm"] .story-body { font-size: 1rem; }        /* 16px */
+html[data-text="lg"] .story-body { font-size: 1.3125rem; }   /* 21px */
+html[data-text="xl"] .story-body { font-size: 1.5rem; }      /* 24px */
+
+/* Story font: clean sans-serif instead of the serif. */
+html[data-font="sans"] .story-body { font-family: var(--font-sans); }
+
+/* Effects off: no fog, no film grain, nothing moving or flickering.
+   (Same calm site that "reduce motion" users get automatically.) */
+html[data-fx="off"] .atmosphere::before,
+html[data-fx="off"] .atmosphere::after {
+  display: none;
+}
+html[data-fx="off"] *,
+html[data-fx="off"] *::before,
+html[data-fx="off"] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}

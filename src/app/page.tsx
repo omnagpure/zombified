@@ -39,6 +39,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <div>
+      {/* Shown once, right after someone deletes their account */}
+      {params.farewell === "1" && (
+        <p role="status" className="mb-8 rounded-sm border border-dashed border-edge px-4 py-3 text-center font-hand text-2xl text-muted">
+          Your account and stories are gone. Stay safe out there, survivor.
+        </p>
+      )}
+
       {page === 1 && <Hero />}
 
       {/* Two columns on wide screens (stories | sidebar), one on phones.

@@ -1,30 +1,47 @@
 // The top bar shown on every page.
-// Signed out: shows a "Sign in" stamp button.
-// Signed in: shows your Google avatar (linking to "My stories") and "Sign out".
+//   Bigger screens: logo · Popular New Top Tags · Write · avatar menu (or Sign in)
+//   Phones:         logo · Write · ☰ menu (with everything else inside)
 import Link from "next/link";
-import { signOut } from "@/app/auth/actions";
-import Avatar from "@/components/Avatar";
+import AccountMenu from "@/components/AccountMenu";
+import MobileMenu from "@/components/MobileMenu";
+import { NAV_LINKS } from "@/components/nav-links";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function Header() {
   const user = await getCurrentUser();
+  const menuUser = user ? { id: user.id, name: user.displayName, avatarUrl: user.avatarUrl } : null;
 
   return (
     <header className="sticky top-0 z-30 border-b border-edge bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        {/* Logo: typewriter letters with a blood smear behind them, and a
-            light that flickers now and then */}
-        <Link href="/" className="group relative flex items-center gap-2" aria-label="Zombified home">
-          <span
-            aria-hidden="true"
-            className="absolute -inset-x-2 top-1/2 h-4 -translate-y-1/2 -skew-x-12 rounded-sm bg-blood/70 blur-[1px] transition-all duration-300 group-hover:bg-blood-bright/80 group-hover:-inset-x-3"
-          />
-          <span className="relative animate-flicker font-type text-xl uppercase tracking-[0.18em] text-paper sm:text-2xl">
-            Zombified
-          </span>
-        </Link>
+        <div className="flex items-center gap-8">
+          {/* Logo: typewriter letters with a blood smear behind them, and a
+              light that flickers now and then */}
+          <Link href="/" className="group relative flex items-center gap-2" aria-label="Zombified home">
+            <span
+              aria-hidden="true"
+              className="absolute -inset-x-2 top-1/2 h-4 -translate-y-1/2 -skew-x-12 rounded-sm bg-blood/70 blur-[1px] transition-all duration-300 group-hover:bg-blood-bright/80 group-hover:-inset-x-3"
+            />
+            <span className="relative animate-flicker font-type text-xl uppercase tracking-[0.18em] text-paper sm:text-2xl">
+              Zombified
+            </span>
+          </Link>
 
-        <nav className="flex items-center gap-2 sm:gap-4">
+          {/* Main links (hidden on phones: they're in the ☰ menu there) */}
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="rounded px-2.5 py-1 font-type text-sm uppercase tracking-wider text-muted transition-colors hover:text-foreground"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-4">
           <Link
             href="/write"
             className="group flex items-center gap-1.5 rounded px-2 py-1 font-type text-sm uppercase tracking-wider text-muted transition-colors hover:text-toxic"
@@ -33,31 +50,22 @@ export default async function Header() {
             <span>Write</span>
           </Link>
 
-          {user ? (
-            <>
-              {/* Your avatar links to your stories (drafts included) */}
-              <Link
-                href="/my-stories"
-                title="My journal"
-                className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-0.5 transition-colors hover:bg-surface sm:pr-3"
-              >
-                <Avatar name={user.displayName} url={user.avatarUrl} size={32} />
-                <span className="hidden font-hand text-lg leading-none text-foreground sm:inline">
-                  my journal
-                </span>
+          {/* Bigger screens: avatar menu or Sign in */}
+          <div className="hidden md:block">
+            {menuUser ? (
+              <AccountMenu user={menuUser} />
+            ) : (
+              <Link href="/login" className="btn-stamp !px-3 !py-1.5 text-xs">
+                Sign in
               </Link>
-              <form action={signOut}>
-                <button type="submit" className="btn-ghost !px-2.5 !py-1.5 !text-xs">
-                  Sign out
-                </button>
-              </form>
-            </>
-          ) : (
-            <Link href="/login" className="btn-stamp !px-3 !py-1.5 text-xs">
-              Sign in
-            </Link>
-          )}
-        </nav>
+            )}
+          </div>
+
+          {/* Phones: the ☰ menu */}
+          <div className="md:hidden">
+            <MobileMenu user={menuUser} />
+          </div>
+        </div>
       </div>
     </header>
   );

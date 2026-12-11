@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
 // Pages that need sign-in (each path and everything under it)...
-const PROTECTED_PATHS = ["/write", "/my-stories"];
+const PROTECTED_PATHS = ["/write", "/my-stories", "/settings"];
 // ...plus story edit pages: /stories/<id>/edit
 const PROTECTED_PATTERN = /^\/stories\/[^/]+\/edit$/;
 

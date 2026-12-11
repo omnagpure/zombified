@@ -20,7 +20,9 @@ export async function generateMetadata({
   if (!profile) return { title: "Author not found" };
   return {
     title: profile.display_name,
-    description: `Zombie stories by ${profile.display_name} on Zombified.`,
+    description: profile.bio
+      ? `${profile.bio.slice(0, 150)} · Zombie stories by ${profile.display_name}.`
+      : `Zombie stories by ${profile.display_name} on Zombified.`,
   };
 }
 
@@ -85,8 +87,19 @@ export default async function AuthorPage({ params, searchParams }: PageProps<"/a
           </dl>
         </div>
 
+        {/* Bio, as a handwritten note on the file. Plain text (React escapes
+            it), with line breaks kept by whitespace-pre-line. */}
+        {profile.bio && (
+          <p className="mt-6 whitespace-pre-line border-t border-dashed border-ink/25 pt-4 font-hand text-2xl leading-snug text-ink">
+            &ldquo;{profile.bio}&rdquo;
+          </p>
+        )}
+
         {isMe && (
-          <div className="mt-6 border-t border-dashed border-ink/25 pt-4 text-right">
+          <div className="mt-6 flex flex-wrap justify-end gap-x-6 gap-y-1 border-t border-dashed border-ink/25 pt-4 text-right">
+            <Link href="/settings" className="font-hand text-xl text-ink-muted hover:text-blood">
+              edit pen name &amp; bio
+            </Link>
             <Link href="/my-stories" className="font-hand text-xl text-ink-muted hover:text-blood">
               this is you → manage my stories
             </Link>

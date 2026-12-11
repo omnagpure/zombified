@@ -95,6 +95,7 @@ export type Profile = {
   id: string;
   display_name: string;
   avatar_url: string | null;
+  bio: string | null;
   created_at: string;
 };
 
@@ -104,7 +105,7 @@ export const getProfile = cache(async (id: string): Promise<Profile | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url, created_at")
+    .select("id, display_name, avatar_url, bio, created_at")
     .eq("id", id)
     .maybeSingle();
   if (error) console.error("getProfile failed:", error.message);

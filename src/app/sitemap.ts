@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "hourly", priority: 1 },
+    { url: `${SITE_URL}/tags`, changeFrequency: "daily", priority: 0.5 },
   ];
 
   const supabase = createPublicClient();
