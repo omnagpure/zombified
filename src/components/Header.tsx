@@ -1,15 +1,21 @@
 // The top bar shown on every page.
-//   Bigger screens: logo · Popular New Top Tags · Write · avatar menu (or Sign in)
+//   Bigger screens: logo · Popular New Top Tags · search · Write · avatar menu (or Sign in)
 //   Phones:         logo · Write · ☰ menu (with everything else inside)
 import Link from "next/link";
 import AccountMenu from "@/components/AccountMenu";
 import MobileMenu from "@/components/MobileMenu";
 import { NAV_LINKS } from "@/components/nav-links";
+import SearchForm from "@/components/SearchForm";
 import { getCurrentUser } from "@/lib/auth";
+import { isAdmin } from "@/lib/queries";
 
 export default async function Header() {
   const user = await getCurrentUser();
-  const menuUser = user ? { id: user.id, name: user.displayName, avatarUrl: user.avatarUrl } : null;
+  // Only ask the database "is this an admin?" for signed-in visitors.
+  const admin = user ? await isAdmin() : false;
+  const menuUser = user
+    ? { id: user.id, name: user.displayName, avatarUrl: user.avatarUrl, isAdmin: admin }
+    : null;
 
   return (
     <header className="sticky top-0 z-30 border-b border-edge bg-background/85 backdrop-blur-md">
@@ -42,6 +48,21 @@ export default async function Header() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4">
+          {/* Search: a box on wide screens, a magnifier link on medium ones */}
+          <div className="hidden w-44 lg:block">
+            <SearchForm />
+          </div>
+          <Link
+            href="/search"
+            aria-label="Search"
+            className="hidden rounded p-1.5 text-muted transition-colors hover:text-toxic md:block lg:hidden"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </Link>
+
           <Link
             href="/write"
             className="group flex items-center gap-1.5 rounded px-2 py-1 font-type text-sm uppercase tracking-wider text-muted transition-colors hover:text-toxic"

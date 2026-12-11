@@ -7,6 +7,7 @@ import { signOut } from "@/app/auth/actions";
 import type { MenuUser } from "@/components/AccountMenu";
 import Avatar from "@/components/Avatar";
 import { NAV_LINKS } from "@/components/nav-links";
+import SearchForm from "@/components/SearchForm";
 
 export default function MobileMenu({ user }: { user: MenuUser | null }) {
   const [open, setOpen] = useState(false);
@@ -51,6 +52,9 @@ export default function MobileMenu({ user }: { user: MenuUser | null }) {
             aria-label="Menu"
             className="absolute inset-x-0 top-16 z-30 max-h-[calc(100dvh-4rem)] animate-rise overflow-y-auto border-b border-edge bg-background px-4 pb-6 pt-3"
           >
+            <div className="mb-3">
+              <SearchForm />
+            </div>
             <ul>
               {NAV_LINKS.map((l) => (
                 <li key={l.href}>
@@ -77,6 +81,9 @@ export default function MobileMenu({ user }: { user: MenuUser | null }) {
                     <li><Link href="/my-stories" onClick={close} className={linkClass}>My journal</Link></li>
                     <li><Link href={`/authors/${user.id}`} onClick={close} className={linkClass}>My public page</Link></li>
                     <li><Link href="/settings" onClick={close} className={linkClass}>Settings</Link></li>
+                    {user.isAdmin && (
+                      <li><Link href="/admin" onClick={close} className={`${linkClass} text-blood-bright`}>⚑ Admin</Link></li>
+                    )}
                   </ul>
                   <form action={signOut}>
                     <button type="submit" className={`${linkClass} w-full text-left text-blood-bright`}>

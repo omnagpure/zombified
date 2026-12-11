@@ -225,3 +225,65 @@ export async function getSiteStats(): Promise<{ stories: number; writers: number
     likes: likes.count ?? 0,
   };
 }
+
+// --- Search --------------------------------------------------------------
+
+// One page of search results, best matches first (see search_stories in
+// the migrations). `q` must already be cleaned with cleanSearch
+// (src/lib/search.ts).
+export async function searchStories(
+  q: string,
+  page: number,
+): Promise<{ stories: Story[]; hasMore: boolean }> {
+  const supabase = await createClient();
+  const from = (page - 1) * PAGE_SIZE;
+  const { data, error } = await supabase
+    .rpc("search_stories", { q, page_size: PAGE_SIZE + 1, page_offset: from })
+    .select(STORY_SELECT);
+  if (error) {
+    console.error("searchStories failed:", error.message);
+    throw new Error("Couldn't search right now.");
+  }
+  const rows = (data as unknown as Story[]) ?? [];
+  return { stories: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+}
+
+// --- Admin ---------------------------------------------------------------
+
+// Is the signed-in visitor an admin? (Asks the database; see is_admin in
+// the migrations. Signed-out visitors always get false.)
+export async function isAdmin(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) {
+    console.error("isAdmin failed:", error.message);
+    return false;
+  }
+  return data === true;
+}
+
+export type QueueItem = {
+  story_id: string;
+  title: string;
+  author_id: string;
+  author_name: string | null;
+  status: "draft" | "published";
+  hidden: boolean;
+  report_count: number;
+  last_reported_at: string | null;
+  reasons: string[];
+};
+
+// Reported and hidden stories, for the admin page. Only works for admins.
+export async function getReportQueue(): Promise<QueueItem[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_report_queue");
+  if (error) {
+    console.error("getReportQueue failed:", error.message);
+    throw new Error("Couldn't load the moderation queue.");
+  }
+  return ((data as QueueItem[] | null) ?? []).map((row) => ({
+    ...row,
+    report_count: Number(row.report_count),
+  }));
+}

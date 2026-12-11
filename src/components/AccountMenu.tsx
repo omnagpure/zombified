@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import Avatar from "@/components/Avatar";
 
-export type MenuUser = { id: string; name: string; avatarUrl: string | null };
+export type MenuUser = { id: string; name: string; avatarUrl: string | null; isAdmin: boolean };
 
 export default function AccountMenu({ user }: { user: MenuUser }) {
   const [open, setOpen] = useState(false);
@@ -39,10 +39,14 @@ export default function AccountMenu({ user }: { user: MenuUser }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-3 transition-colors hover:bg-surface"
+        aria-label="Account menu"
+        className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors hover:bg-surface"
       >
         <Avatar name={user.name} url={user.avatarUrl} size={32} />
-        <span className="max-w-[9rem] truncate font-hand text-lg leading-none text-foreground">{user.name}</span>
+        {/* Name only on wide screens; the bar gets crowded otherwise */}
+        <span className="hidden max-w-[9rem] truncate font-hand text-lg leading-none text-foreground xl:inline">
+          {user.name}
+        </span>
         <span aria-hidden="true" className={`text-xs text-muted transition-transform ${open ? "rotate-180" : ""}`}>
           ▾
         </span>
@@ -58,6 +62,11 @@ export default function AccountMenu({ user }: { user: MenuUser }) {
           <MenuLink href="/my-stories" onClick={close}>My journal</MenuLink>
           <MenuLink href={`/authors/${user.id}`} onClick={close}>My public page</MenuLink>
           <MenuLink href="/settings" onClick={close}>Settings</MenuLink>
+          {user.isAdmin && (
+            <MenuLink href="/admin" onClick={close}>
+              <span className="text-blood">⚑ Admin</span>
+            </MenuLink>
+          )}
           <div className="my-1 border-t border-dashed border-ink/25" />
           <form action={signOut}>
             <button type="submit" role="menuitem" className="block w-full px-4 py-2 text-left text-blood hover:bg-ink/5">

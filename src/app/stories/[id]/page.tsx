@@ -76,14 +76,15 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
         ← Back to the journal
       </Link>
 
-      {/* Only the author can ever see a hidden story, so this note is for them. */}
+      {/* Only the author (and admins) can see a hidden story. */}
       {story.hidden && (
         <p
           role="status"
           className="mt-6 rounded-sm border-l-4 border-blood bg-blood/15 px-4 py-3 font-type text-sm text-blood-bright"
         >
-          This story was hidden after several readers reported it. Only you can see it
-          while it is reviewed.
+          {isAuthor
+            ? "This story was hidden after several readers reported it. Only you can see it while it is reviewed."
+            : "Hidden from readers. You can see it because you're an admin (review it on the admin page)."}
         </p>
       )}
 
