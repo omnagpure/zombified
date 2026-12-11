@@ -193,6 +193,14 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
             initialCount={story.likes_count}
             signedIn={user !== null}
           />
+          {/* A quiet nudge to support the site (no pop-ups, just one line) */}
+          <p className="mt-2 font-type text-xs text-muted">
+            Enjoyed it?{" "}
+            <Link href="/support" className="underline decoration-dotted underline-offset-4 hover:text-toxic">
+              Support Zombified
+            </Link>{" "}
+            to keep it free.
+          </p>
         </footer>
       )}
 

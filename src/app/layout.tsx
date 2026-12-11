@@ -87,6 +87,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/privacy" className="hover:text-toxic">Privacy</Link>
             <Link href="/terms" className="hover:text-toxic">Terms</Link>
             <Link href="/contact" className="hover:text-toxic">Contact</Link>
+            <Link href="/support" className="hover:text-toxic">Support</Link>
           </nav>
         </footer>
       </body>

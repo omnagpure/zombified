@@ -68,6 +68,11 @@ export default function MobileMenu({ user }: { user: MenuUser | null }) {
                   ✎ Write a story
                 </Link>
               </li>
+              <li>
+                <Link href="/support" onClick={close} className={linkClass}>
+                  Support <span className="ml-1 font-hand text-lg normal-case tracking-normal text-muted">keep the lights on</span>
+                </Link>
+              </li>
             </ul>
 
             <div className="mt-3 border-t border-dashed border-edge pt-3">

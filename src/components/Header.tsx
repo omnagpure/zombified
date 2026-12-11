@@ -66,6 +66,15 @@ export default async function Header() {
             </svg>
           </Link>
 
+          {/* Support (wide screens only, to keep the bar uncluttered; it's
+              also in the phone menu, the footer and at the end of stories) */}
+          <Link
+            href="/support"
+            className="hidden rounded px-2 py-1 font-type text-sm uppercase tracking-wider text-muted transition-colors hover:text-blood-bright lg:block"
+          >
+            Support
+          </Link>
+
           <Link
             href="/write"
             className="group flex items-center gap-1.5 rounded px-2 py-1 font-type text-sm uppercase tracking-wider text-muted transition-colors hover:text-toxic"

@@ -8,6 +8,22 @@ export const SITE_DESCRIPTION =
 // questions (shown on the Privacy and Terms pages and in the footer).
 export const CONTACT_EMAIL = "zombified.contact@gmail.com";
 
+// "Support Zombified" (the /support page): readers send money by UPI
+// (Google Pay, PhonePe, Paytm, BHIM...). Works for anyone with an Indian
+// UPI app. UPI_NAME is the label shown in the UPI app; the app also shows
+// the real bank account name, which a website can't change.
+// If you change UPI_ID, also make a new QR image (see the command in
+// src/app/support/page.tsx), because the QR has the ID inside it.
+export const UPI_ID = "omnagpure447447@oksbi";
+export const UPI_NAME = "Zombified";
+
+// The "upi://" link: tapping it on a phone opens a UPI app with the payee
+// filled in; the reader types the amount. Only pa (who to pay), pn (name)
+// and cu (currency) are set: extra fields can make some apps refuse it.
+// The ID is used as-is (not encoded): some UPI apps don't understand "%40"
+// in place of "@".
+export const UPI_PAY_LINK = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&cu=INR`;
+
 // Minimum age to create an account (reading is open to everyone).
 export const MIN_AGE = 13;
 
