@@ -5,7 +5,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { getReportQueue, isAdmin } from "@/lib/queries";
+import DeleteCommentButton from "@/components/DeleteCommentButton";
+import { getRecentComments, getReportQueue, isAdmin } from "@/lib/queries";
 import { REPORT_REASONS, formatDate } from "@/lib/stories";
 import ModerationButtons from "./ModerationButtons";
 
@@ -27,7 +28,7 @@ export default async function AdminPage() {
   await requireUser("/admin");
   if (!(await isAdmin())) notFound();
 
-  const queue = await getReportQueue();
+  const [queue, comments] = await Promise.all([getReportQueue(), getRecentComments(30)]);
   const hiddenCount = queue.filter((q) => q.hidden).length;
 
   return (
@@ -109,6 +110,40 @@ export default async function AdminPage() {
               <div className="mt-4 border-t border-dashed border-ink/25 pt-4">
                 <ModerationButtons storyId={item.story_id} hidden={item.hidden} />
               </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Newest comments on the whole site, to spot spam quickly */}
+      <h2 className="mb-6 mt-16 flex items-center gap-4 font-type text-xs uppercase tracking-[0.3em] text-muted">
+        <span>Recent comments</span>
+        <span aria-hidden="true" className="h-px flex-1 bg-edge" />
+      </h2>
+      {comments.length === 0 ? (
+        <p className="font-hand text-xl text-muted">no comments yet.</p>
+      ) : (
+        <ul className="divide-y divide-dashed divide-edge rounded-sm border border-edge">
+          {comments.map((c) => (
+            <li key={c.id} className="px-4 py-3">
+              <p className="flex flex-wrap items-baseline gap-x-2 font-type text-xs text-muted">
+                <Link href={`/authors/${c.author_id}`} className="text-foreground hover:text-toxic">
+                  {c.author?.display_name ?? "unknown"}
+                </Link>
+                <span>on</span>
+                {c.story ? (
+                  <Link href={`/stories/${c.story.id}`} className="truncate text-foreground hover:text-toxic">
+                    {c.story.title}
+                  </Link>
+                ) : (
+                  <span>(story unavailable)</span>
+                )}
+                <span>· {formatDate(c.created_at)}</span>
+                <span className="ml-auto">
+                  <DeleteCommentButton commentId={c.id} />
+                </span>
+              </p>
+              <p className="mt-1 line-clamp-3 whitespace-pre-line break-words text-sm text-foreground/85">{c.body}</p>
             </li>
           ))}
         </ul>

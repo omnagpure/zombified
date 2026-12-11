@@ -287,3 +287,52 @@ export async function getReportQueue(): Promise<QueueItem[]> {
     report_count: Number(row.report_count),
   }));
 }
+
+// --- Comments --------------------------------------------------------------
+
+export type Comment = {
+  id: string;
+  story_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author: { id: string; display_name: string; avatar_url: string | null } | null;
+};
+
+const COMMENT_SELECT =
+  "id, story_id, author_id, body, created_at, author:profiles!author_id(id, display_name, avatar_url)";
+
+// The comments on one story, oldest first (a conversation reads top to
+// bottom). Capped at 200 for now, which is plenty while the site is small.
+export async function getComments(storyId: string): Promise<Comment[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("comments")
+    .select(COMMENT_SELECT)
+    .eq("story_id", storyId)
+    .order("created_at", { ascending: true })
+    .limit(200);
+  if (error) {
+    console.error("getComments failed:", error.message);
+    return [];
+  }
+  return (data as unknown as Comment[]) ?? [];
+}
+
+// The newest comments on the whole site, with their story's title, for the
+// admin page.
+export async function getRecentComments(
+  limit = 30,
+): Promise<(Comment & { story: { id: string; title: string } | null })[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("comments")
+    .select(`${COMMENT_SELECT}, story:stories!story_id(id, title)`)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    console.error("getRecentComments failed:", error.message);
+    return [];
+  }
+  return (data as unknown as (Comment & { story: { id: string; title: string } | null })[]) ?? [];
+}

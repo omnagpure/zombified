@@ -33,6 +33,7 @@ export type Story = {
   cover_url: string | null;
   status: StoryStatus;
   likes_count: number;
+  comments_count: number;
   hidden: boolean; // true = taken down after reports (only the author sees it)
   published_at: string | null;
   created_at: string;
@@ -45,7 +46,7 @@ export type Story = {
 // column". We must say which link, because stories and profiles are ALSO
 // connected through the likes table (who liked what).
 export const STORY_SELECT =
-  "id, author_id, title, body, tags, cover_url, status, likes_count, hidden, published_at, created_at, updated_at, author:profiles!author_id(id, display_name, avatar_url)";
+  "id, author_id, title, body, tags, cover_url, status, likes_count, comments_count, hidden, published_at, created_at, updated_at, author:profiles!author_id(id, display_name, avatar_url)";
 
 // --- Validation -------------------------------------------------------
 

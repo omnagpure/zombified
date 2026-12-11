@@ -2,11 +2,12 @@
 // Server Action for the like button.
 import { getCurrentUser } from "@/lib/auth";
 import { isUuid } from "@/lib/stories";
+import { isRateLimited } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export type LikeResult =
   | { ok: true; liked: boolean; likesCount: number }
-  | { ok: false; error: "signed_out" | "failed" };
+  | { ok: false; error: "signed_out" | "failed" | "rate_limited" };
 
 // Sets the like to exactly `liked` (true = like, false = unlike).
 // Asking for the final state, instead of "toggle", means a double-click or
@@ -32,6 +33,7 @@ export async function setLike(storyId: string, liked: boolean): Promise<LikeResu
         .eq("user_id", user.id)
         .eq("story_id", storyId);
 
+  if (isRateLimited(error)) return { ok: false, error: "rate_limited" };
   if (error) {
     console.error("setLike failed:", error.message);
     return { ok: false, error: "failed" };

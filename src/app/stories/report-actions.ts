@@ -2,6 +2,7 @@
 // Server Action for the "Report story" form.
 import { getCurrentUser } from "@/lib/auth";
 import { REPORT_DETAILS_MAX, REPORT_REASONS, isUuid } from "@/lib/stories";
+import { RATE_LIMIT_MESSAGES, isRateLimited } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export type ReportState =
@@ -32,6 +33,8 @@ export async function reportStory(
   const { error } = await supabase
     .from("reports")
     .insert({ story_id: storyId, reporter_id: user.id, reason: text });
+
+  if (isRateLimited(error)) return { status: "error", message: RATE_LIMIT_MESSAGES.reports };
 
   // 23505 = "already exists": this person already reported this story.
   // That's fine; we just thank them again.

@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { setLike } from "@/app/stories/like-actions";
 import HeartIcon from "@/components/HeartIcon";
+import { RATE_LIMIT_MESSAGES } from "@/lib/rate-limit";
 
 type Props = {
   storyId: string;
@@ -21,7 +22,7 @@ const DROP_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 export default function LikeButton({ storyId, initialLiked, initialCount, signedIn }: Props) {
   const [liked, setLiked] = useState(initialLiked);
   const [count, setCount] = useState(initialCount);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   // Changing this number restarts the animation (React re-creates the drops).
   const [burst, setBurst] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -40,7 +41,7 @@ export default function LikeButton({ storyId, initialLiked, initialCount, signed
     // Update the screen right away...
     setLiked(next);
     setCount((c) => Math.max(0, c + (next ? 1 : -1)));
-    setError(false);
+    setError(null);
     if (next) setBurst((b) => b + 1);
 
     // ...then save.
@@ -54,7 +55,7 @@ export default function LikeButton({ storyId, initialLiked, initialCount, signed
       } else {
         setLiked(before.liked);
         setCount(before.count);
-        setError(true);
+        setError(result.error === "rate_limited" ? RATE_LIMIT_MESSAGES.likes : "couldn't save, try again");
       }
     });
   }
@@ -91,7 +92,7 @@ export default function LikeButton({ storyId, initialLiked, initialCount, signed
         <span className="sr-only">likes</span>
         <span aria-hidden="true">{liked ? "Liked" : "Like"}</span>
       </button>
-      {error && <span className="font-hand text-xl text-blood-bright">couldn&apos;t save, try again</span>}
+      {error && <span role="alert" className="font-hand text-xl text-blood-bright">{error}</span>}
     </div>
   );
 }

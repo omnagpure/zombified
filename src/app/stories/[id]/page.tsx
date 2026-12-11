@@ -10,12 +10,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { reportStory } from "@/app/stories/report-actions";
 import Avatar from "@/components/Avatar";
+import Comments from "@/components/Comments";
 import DeleteStoryButton from "@/components/DeleteStoryButton";
 import LikeButton from "@/components/LikeButton";
 import ReportButton from "@/components/ReportButton";
 import StoryBody from "@/components/StoryBody";
 import { getCurrentUser } from "@/lib/auth";
-import { getStory, hasLiked } from "@/lib/queries";
+import { getStory, hasLiked, isAdmin } from "@/lib/queries";
 import { OG_IMAGE, hashString } from "@/lib/site";
 import { formatDate, plainExcerpt, readingMinutes, safeCoverUrl } from "@/lib/stories";
 
@@ -63,7 +64,10 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
   const isAuthor = user?.id === story.author_id;
   // Hidden stories behave like drafts: no likes, no reports.
   const isPublished = story.status === "published" && !story.hidden;
-  const liked = user && isPublished ? await hasLiked(story.id, user.id) : false;
+  const [liked, viewerIsAdmin] = await Promise.all([
+    user && isPublished ? hasLiked(story.id, user.id) : false,
+    user ? isAdmin() : false,
+  ]);
   const cover = safeCoverUrl(story.cover_url);
   const authorName = story.author?.display_name ?? "Unknown survivor";
   const entryNo = String(hashString(story.id) % 10000).padStart(4, "0");
@@ -180,6 +184,16 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
             signedIn={user !== null}
           />
         </footer>
+      )}
+
+      {/* Comments (only on published, visible stories) */}
+      {isPublished && (
+        <Comments
+          storyId={story.id}
+          storyAuthorId={story.author_id}
+          viewerId={user?.id ?? null}
+          viewerIsAdmin={viewerIsAdmin}
+        />
       )}
 
       {/* Report (not on your own stories) */}

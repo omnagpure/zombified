@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { RATE_LIMIT_MESSAGES, isRateLimited } from "@/lib/rate-limit";
 import { coverPathFromUrl, isUuid, validateStoryForm } from "@/lib/stories";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,6 +42,7 @@ export async function createStory(
     .select("id")
     .single();
 
+  if (isRateLimited(error)) return { error: RATE_LIMIT_MESSAGES.stories };
   if (error || !data) {
     console.error("Create story failed:", error);
     return { error: "Couldn't save your story. Please try again." };

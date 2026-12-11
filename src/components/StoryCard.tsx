@@ -131,8 +131,18 @@ export default function StoryCard({ story, index = 0, rank, showStatus = false }
           <span>{date}</span>
           <span aria-hidden="true">·</span>
           <span>{readingMinutes(story.body)} min read</span>
+          {story.status === "published" && story.comments_count > 0 && (
+            <span className="ml-auto inline-flex items-center gap-1">
+              {/* speech bubble */}
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round">
+                <path d="M4 5h16v11H9l-5 4V5z" />
+              </svg>
+              {story.comments_count.toLocaleString("en")}
+              <span className="sr-only">comments</span>
+            </span>
+          )}
           {story.status === "published" && (
-            <span className="ml-auto inline-flex items-center gap-1 text-blood">
+            <span className={`${story.comments_count > 0 ? "" : "ml-auto "}inline-flex items-center gap-1 text-blood`}>
               <HeartIcon filled className="h-4 w-4" />
               {story.likes_count.toLocaleString("en")}
               <span className="sr-only">likes</span>
