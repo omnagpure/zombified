@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
+// Links to /contact (a mailto: link does nothing without an email app).
+const mail = <Link href="/contact">{CONTACT_EMAIL}</Link>;
 
 export default function TermsPage() {
   return (
