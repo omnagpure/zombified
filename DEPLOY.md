@@ -154,7 +154,7 @@ Supabase Free: 500 MB database, 1 GB file storage (covers are max 2 MB each),
 
 ## Automatic deploys from GitHub (set up)
 
-Live address: **https://zombified.zstories.workers.dev**
+Live address: **https://zombified.zdiary.workers.dev**
 
 Cloudflare watches the `main` branch of github.com/omnagpure/zombified.
 Every push builds and deploys the site by itself (free), usually within
@@ -180,7 +180,7 @@ machine doesn't have your `.env.local` / `.env.production` files):
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | same as in `.env.local` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same as in `.env.local` (public key only, never the service_role key) |
-| `NEXT_PUBLIC_SITE_URL` | `https://zombified.zstories.workers.dev` |
+| `NEXT_PUBLIC_SITE_URL` | `https://zombified.zdiary.workers.dev` |
 | `NODE_VERSION` | `22` |
 
 If you ever change the site address, update `NEXT_PUBLIC_SITE_URL` here,
