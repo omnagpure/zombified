@@ -176,3 +176,51 @@ export async function getTagStories(
   const rows = (data as unknown as Story[]) ?? [];
   return { stories: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
 }
+
+// --- Sidebar -------------------------------------------------------------
+
+// The most-used tags, with how many stories use each.
+// For now we count tags in the newest 500 published stories here in the
+// app, which is plenty while the site is small. (When it grows, this could
+// move into a SQL function.)
+export async function getPopularTags(limit = 12): Promise<{ tag: string; count: number }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("stories")
+    .select("tags")
+    .eq("status", "published")
+    .eq("hidden", false)
+    .order("published_at", { ascending: false })
+    .limit(500);
+  if (error) {
+    console.error("getPopularTags failed:", error.message);
+    return [];
+  }
+  const counts = new Map<string, number>();
+  for (const row of data ?? []) {
+    for (const tag of (row.tags as string[] | null) ?? []) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+    .slice(0, limit);
+}
+
+// Site-wide numbers for the sidebar: published stories, writers, likes.
+// `head: true` asks only for the count, not the rows themselves.
+export async function getSiteStats(): Promise<{ stories: number; writers: number; likes: number }> {
+  const supabase = await createClient();
+  const [stories, writers, likes] = await Promise.all([
+    supabase.from("stories").select("id", { count: "exact", head: true })
+      .eq("status", "published").eq("hidden", false),
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
+    supabase.from("likes").select("story_id", { count: "exact", head: true }),
+  ]);
+  return {
+    stories: stories.count ?? 0,
+    writers: writers.count ?? 0,
+    likes: likes.count ?? 0,
+  };
+}

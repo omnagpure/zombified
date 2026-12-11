@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   // Lets Next.js turn relative image paths into full URLs for share previews.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME}: zombie stories by the community`,
+    default: `${SITE_NAME}: zombie stories written by survivors`,
     template: `%s · ${SITE_NAME}`, // e.g. "My Story · Zombified"
   },
   description: SITE_DESCRIPTION,
@@ -64,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <Header />
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
           {children}
         </main>
         <footer className="mt-16 border-t border-dashed border-edge py-8 text-center">

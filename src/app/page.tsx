@@ -5,6 +5,7 @@
 //   &page=2        -> next page
 import Link from "next/link";
 import Pagination, { parsePage } from "@/components/Pagination";
+import Sidebar from "@/components/Sidebar";
 import StoryCard from "@/components/StoryCard";
 import { FEEDS, PAGE_SIZE, getFeed, type Feed } from "@/lib/queries";
 import { daysSinceOutbreak } from "@/lib/site";
@@ -13,7 +14,7 @@ import { daysSinceOutbreak } from "@/lib/site";
 const TABS: Record<Feed, { label: string; note: string }> = {
   popular: { label: "Popular", note: "spreading fast" },
   new: { label: "New", note: "fresh bites" },
-  top: { label: "Top", note: "legends" },
+  top: { label: "Top", note: "never forgotten" },
 };
 
 // Builds a link to a feed + page, leaving out the defaults for tidy URLs.
@@ -37,57 +38,65 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const ranked = feed !== "new";
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       {page === 1 && <Hero />}
 
-      {/* Feed tabs, like the divider tabs sticking out of a binder */}
-      <nav aria-label="Story feeds" className="relative z-10 flex items-end gap-1.5 px-2 sm:gap-2">
-        {FEEDS.map((f, i) => {
-          const active = f === feed;
-          return (
-            <Link
-              key={f}
-              href={feedHref(f)}
-              aria-current={active ? "page" : undefined}
-              className={`group relative rounded-t-md px-3 pt-2 pb-2.5 transition-all duration-300 sm:px-5 ${
-                active
-                  ? "paper -mb-px pb-3.5 text-ink"
-                  : "bg-paper-dark/25 text-muted hover:-translate-y-1 hover:bg-paper-dark/40 hover:text-foreground"
-              }`}
-              style={{ transform: active ? `rotate(${i - 1}deg)` : undefined }}
-            >
-              <span className="block font-type text-sm uppercase tracking-widest sm:text-base">
-                {TABS[f].label}
-              </span>
-              <span
-                className={`block font-hand text-base leading-none ${active ? "text-blood" : "text-muted/80"}`}
-              >
-                {TABS[f].note}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Two columns on wide screens (stories | sidebar), one on phones.
+          minmax(0,1fr) stops long words from stretching the story column. */}
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <div>
+          {/* Feed tabs, like the divider tabs sticking out of a binder */}
+          <nav aria-label="Story feeds" className="relative z-10 flex items-end gap-1.5 px-2 sm:gap-2">
+            {FEEDS.map((f, i) => {
+              const active = f === feed;
+              return (
+                <Link
+                  key={f}
+                  href={feedHref(f)}
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative rounded-t-md px-3 pt-2 pb-2.5 transition-all duration-300 sm:px-5 ${
+                    active
+                      ? "paper -mb-px pb-3.5 text-ink"
+                      : "bg-paper-dark/25 text-muted hover:-translate-y-1 hover:bg-paper-dark/40 hover:text-foreground"
+                  }`}
+                  style={{ transform: active ? `rotate(${i - 1}deg)` : undefined }}
+                >
+                  <span className="block font-type text-sm uppercase tracking-widest sm:text-base">
+                    {TABS[f].label}
+                  </span>
+                  <span
+                    className={`block font-hand text-base leading-none ${active ? "text-blood" : "text-muted/80"}`}
+                  >
+                    {TABS[f].note}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
 
-      {/* The "desk" area the cards lie on */}
-      <section className="rounded-md border border-edge bg-surface/60 px-3 pb-8 pt-10 shadow-[inset_0_2px_30px_rgb(0_0_0/0.6)] sm:px-8">
-        {stories.length === 0 ? (
-          <EmptyFeed firstPage={page === 1} backHref={feedHref(feed)} />
-        ) : (
-          <div className="space-y-10">
-            {stories.map((story, i) => (
-              <StoryCard
-                key={story.id}
-                story={story}
-                index={i}
-                rank={ranked ? (page - 1) * PAGE_SIZE + i + 1 : undefined}
-              />
-            ))}
-          </div>
-        )}
+          {/* The "desk" area the cards lie on */}
+          <section className="rounded-md border border-edge bg-surface/60 px-3 pb-8 pt-10 shadow-[inset_0_2px_30px_rgb(0_0_0/0.6)] sm:px-8">
+            {stories.length === 0 ? (
+              <EmptyFeed firstPage={page === 1} backHref={feedHref(feed)} />
+            ) : (
+              <div className="space-y-10">
+                {stories.map((story, i) => (
+                  <StoryCard
+                    key={story.id}
+                    story={story}
+                    index={i}
+                    rank={ranked ? (page - 1) * PAGE_SIZE + i + 1 : undefined}
+                  />
+                ))}
+              </div>
+            )}
 
-        <Pagination page={page} hasMore={hasMore} hrefFor={(p) => feedHref(feed, p)} />
-      </section>
+            <Pagination page={page} hasMore={hasMore} hrefFor={(p) => feedHref(feed, p)} />
+          </section>
+        </div>
+
+        <Sidebar />
+      </div>
     </div>
   );
 }
@@ -99,7 +108,7 @@ function Hero() {
     <section className="relative mb-12 grid items-center gap-8 pt-4 sm:grid-cols-[1fr_auto] sm:pt-8">
       <div className="animate-rise">
         <p className="font-type text-xs uppercase tracking-[0.35em] text-toxic">
-          ● Survivor&apos;s log · Entry open
+          ● Broadcasting · Survivors reporting in
         </p>
         <h1 className="mt-4 font-type text-[2.6rem] leading-[1.05] text-paper sm:text-6xl">
           The dead are{" "}
@@ -118,14 +127,15 @@ function Hero() {
           .
         </h1>
         <p className="mt-6 max-w-md font-serif text-lg leading-relaxed text-foreground/80">
-          Every survivor has a story. Write yours down before it&apos;s too late, and read
-          the tales other survivors left behind.
+          The power&apos;s out. The radio&apos;s dead. All that&apos;s left are the notebooks
+          survivors leave behind. Read their stories, or write down your own before
+          nightfall.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-4">
           <Link href="/write" className="btn-stamp">
-            Start your entry
+            Write your story
           </Link>
-          <span className="-rotate-3 font-hand text-2xl text-muted">← it only takes a pencil</span>
+          <span className="-rotate-3 font-hand text-2xl text-muted">← all you need is a pencil</span>
         </div>
       </div>
 

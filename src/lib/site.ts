@@ -2,7 +2,7 @@
 
 export const SITE_NAME = "Zombified";
 export const SITE_DESCRIPTION =
-  "A survivor's journal of zombie stories. Write your own tale of the undead and read the most popular stories from the community.";
+  "Read and write zombie stories. A community journal of outbreak tales, survival horror and life after the dead rose. Free to read, free to write.";
 
 // The site's public address, used for share previews and the sitemap.
 // Set NEXT_PUBLIC_SITE_URL in production (e.g. https://zombified.example.com).

@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 const ERROR_MESSAGES: Record<string, string> = {
   not_configured:
     "Sign-in isn't set up yet: the Supabase settings in .env.local are empty.",
-  start_failed: "Couldn't reach Google. Please try again.",
-  callback_failed: "Sign-in was cancelled or expired. Please try again.",
+  start_failed: "Couldn't reach Google. The lines might be down; please try again.",
+  callback_failed: "Sign-in was cancelled or took too long. Please try again.",
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -56,7 +56,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
 
         <p className="mt-6 font-serif text-ink/85">
-          Sign in to write your own stories and like the ones that kept you up at night.
+          Register to write your own stories, keep drafts, and leave a heart on the ones
+          that kept you up at night. Reading is always free, no sign-in needed.
         </p>
 
         {errorMessage && (

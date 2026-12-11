@@ -11,7 +11,7 @@ export default async function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-edge bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         {/* Logo: typewriter letters with a blood smear behind them, and a
             light that flickers now and then */}
         <Link href="/" className="group relative flex items-center gap-2" aria-label="Zombified home">
@@ -38,12 +38,12 @@ export default async function Header() {
               {/* Your avatar links to your stories (drafts included) */}
               <Link
                 href="/my-stories"
-                title="My stories"
+                title="My journal"
                 className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-0.5 transition-colors hover:bg-surface sm:pr-3"
               >
                 <Avatar name={user.displayName} url={user.avatarUrl} size={32} />
                 <span className="hidden font-hand text-lg leading-none text-foreground sm:inline">
-                  my stories
+                  my journal
                 </span>
               </Link>
               <form action={signOut}>

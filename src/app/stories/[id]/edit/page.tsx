@@ -29,7 +29,7 @@ export default async function EditStoryPage({
       <header className="mb-8 animate-rise">
         <p className="font-type text-xs uppercase tracking-[0.3em] text-toxic">● Revising entry</p>
         <h1 className="mt-2 font-type text-3xl text-paper sm:text-4xl">Edit story</h1>
-        <p className="mt-1 font-hand text-xl text-muted">write it down before you forget…</p>
+        <p className="mt-1 font-hand text-xl text-muted">forgot something? add it before it fades…</p>
       </header>
       <StoryForm userId={user.id} action={action} story={story} />
     </section>

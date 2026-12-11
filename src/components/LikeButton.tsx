@@ -89,7 +89,7 @@ export default function LikeButton({ storyId, initialLiked, initialCount, signed
         </span>
         <span className="tabular-nums">{count.toLocaleString("en")}</span>
         <span className="sr-only">likes</span>
-        <span aria-hidden="true">{liked ? "Felt it" : "Feel it"}</span>
+        <span aria-hidden="true">{liked ? "Liked" : "Like"}</span>
       </button>
       {error && <span className="font-hand text-xl text-blood-bright">couldn&apos;t save, try again</span>}
     </div>

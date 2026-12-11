@@ -143,19 +143,19 @@ export default function StoryForm({ userId, action, story }: Props) {
           className="paper animate-rise -rotate-[0.5deg] rounded-sm px-4 py-3 font-type text-sm text-ink"
         >
           <p>
-            Unsaved writing found from{" "}
+            You left some pages unsaved on{" "}
             {new Date(offer.savedAt).toLocaleString("en", {
               dateStyle: "medium",
               timeStyle: "short",
             })}
-            . Bring it back?
+            . Want them back?
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={restoreDraft} className="btn-stamp">
-              Restore it
+              Bring them back
             </button>
             <button type="button" onClick={discardDraft} className="px-3 py-1 text-ink-muted underline hover:text-blood">
-              Discard
+              Throw them away
             </button>
           </div>
         </div>
@@ -293,7 +293,7 @@ export default function StoryForm({ userId, action, story }: Props) {
           disabled={busy}
           className="btn-stamp"
         >
-          {pending ? "Saving…" : story?.status === "published" ? "Save changes" : "Publish"}
+          {pending ? "Saving…" : story?.status === "published" ? "Save changes" : "Publish story"}
         </button>
       </div>
     </form>
