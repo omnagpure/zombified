@@ -4,11 +4,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Avatar from "@/components/Avatar";
+import FollowButton from "@/components/FollowButton";
 import HeartIcon from "@/components/HeartIcon";
 import Pagination, { parsePage } from "@/components/Pagination";
 import StoryCard from "@/components/StoryCard";
 import { getCurrentUser } from "@/lib/auth";
-import { getAuthorStats, getAuthorStories, getProfile } from "@/lib/queries";
+import { getAuthorStats, getAuthorStories, getFollowCounts, getProfile, isFollowing } from "@/lib/queries";
 import { hashString } from "@/lib/site";
 import { formatDate } from "@/lib/stories";
 
@@ -33,13 +34,15 @@ export default async function AuthorPage({ params, searchParams }: PageProps<"/a
   const profile = await getProfile(id);
   if (!profile) notFound();
 
-  // These three don't depend on each other, so load them at the same time.
-  const [stats, { stories, hasMore }, user] = await Promise.all([
+  // These don't depend on each other, so load them at the same time.
+  const [stats, { stories, hasMore }, user, follows] = await Promise.all([
     getAuthorStats(profile.id),
     getAuthorStories(profile.id, page),
     getCurrentUser(),
+    getFollowCounts(profile.id),
   ]);
   const isMe = user?.id === profile.id;
+  const following = user && !isMe ? await isFollowing(user.id, profile.id) : false;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -77,6 +80,13 @@ export default async function AuthorPage({ params, searchParams }: PageProps<"/a
                 {stats.storyCount.toLocaleString("en")} {stats.storyCount === 1 ? "story" : "stories"}
               </dd>
             </div>
+            <div className="flex gap-2">
+              <dt className="w-24 shrink-0 text-ink-muted">CIRCLE:</dt>
+              <dd>
+                {follows.followers.toLocaleString("en")} {follows.followers === 1 ? "follower" : "followers"} ·{" "}
+                following {follows.following.toLocaleString("en")}
+              </dd>
+            </div>
             <div className="flex items-center gap-2">
               <dt className="w-24 shrink-0 text-ink-muted">HEARTS:</dt>
               <dd className="inline-flex items-center gap-1 text-blood">
@@ -86,6 +96,12 @@ export default async function AuthorPage({ params, searchParams }: PageProps<"/a
             </div>
           </dl>
         </div>
+
+        {!isMe && (
+          <div className="mt-5 sm:pl-38">
+            <FollowButton authorId={profile.id} initialFollowing={following} signedIn={user !== null} onPaper />
+          </div>
+        )}
 
         {/* Bio, as a handwritten note on the file. Plain text (React escapes
             it), with line breaks kept by whitespace-pre-line. */}

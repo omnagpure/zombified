@@ -7,7 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import Avatar from "@/components/Avatar";
 
-export type MenuUser = { id: string; name: string; avatarUrl: string | null; isAdmin: boolean };
+export type MenuUser = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  isAdmin: boolean;
+  unread: number; // unread notifications
+};
 
 export default function AccountMenu({ user }: { user: MenuUser }) {
   const [open, setOpen] = useState(false);

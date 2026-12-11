@@ -2,11 +2,14 @@
 //   /              -> Popular (default)
 //   /?feed=new     -> New
 //   /?feed=top     -> Top all-time
+//   /?feed=following -> authors you follow (signed in)
 //   &page=2        -> next page
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Pagination, { parsePage } from "@/components/Pagination";
 import Sidebar from "@/components/Sidebar";
 import StoryCard from "@/components/StoryCard";
+import { getCurrentUser } from "@/lib/auth";
 import { FEEDS, PAGE_SIZE, getFeed, type Feed } from "@/lib/queries";
 import { daysSinceOutbreak } from "@/lib/site";
 
@@ -15,6 +18,7 @@ const TABS: Record<Feed, { label: string; note: string }> = {
   popular: { label: "Popular", note: "spreading fast" },
   new: { label: "New", note: "fresh bites" },
   top: { label: "Top", note: "never forgotten" },
+  following: { label: "Following", note: "your people" },
 };
 
 // Builds a link to a feed + page, leaving out the defaults for tidy URLs.
@@ -33,9 +37,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const feed: Feed = FEEDS.includes(params.feed as Feed) ? (params.feed as Feed) : "popular";
   const page = parsePage(params.page);
 
+  // The Following feed needs to know who you are.
+  if (feed === "following" && !(await getCurrentUser())) {
+    redirect(`/login?next=${encodeURIComponent("/?feed=following")}`);
+  }
+
   const { stories, hasMore } = await getFeed(feed, page);
   // Rank numbers only make sense for ranked feeds.
-  const ranked = feed !== "new";
+  const ranked = feed === "popular" || feed === "top";
 
   return (
     <div>
@@ -71,8 +80,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                   <span className="block font-type text-sm uppercase tracking-widest sm:text-base">
                     {TABS[f].label}
                   </span>
+                  {/* The note is hidden on small phones so four tabs fit */}
                   <span
-                    className={`block font-hand text-base leading-none ${active ? "text-blood" : "text-muted/80"}`}
+                    className={`hidden font-hand text-base leading-none sm:block ${active ? "text-blood" : "text-muted/80"}`}
                   >
                     {TABS[f].note}
                   </span>
@@ -84,7 +94,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {/* The "desk" area the cards lie on */}
           <section className="rounded-md border border-edge bg-surface/60 px-3 pb-8 pt-10 shadow-[inset_0_2px_30px_rgb(0_0_0/0.6)] sm:px-8">
             {stories.length === 0 ? (
-              <EmptyFeed firstPage={page === 1} backHref={feedHref(feed)} />
+              feed === "following" && page === 1 ? (
+            <EmptyFollowing />
+          ) : (
+            <EmptyFeed firstPage={page === 1} backHref={feedHref(feed)} />
+          )
             ) : (
               <div className="space-y-10">
                 {stories.map((story, i) => (
@@ -170,6 +184,22 @@ function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+// Following feed with nothing in it: you follow nobody yet, or they
+// haven't published anything.
+function EmptyFollowing() {
+  return (
+    <div className="paper mx-auto max-w-md -rotate-1 px-6 py-10 text-center">
+      <p className="font-type text-lg text-ink">Nothing from your people yet.</p>
+      <p className="mt-2 font-hand text-2xl text-ink-muted">
+        follow authors you like, and their new stories land here.
+      </p>
+      <Link href="/" className="btn-stamp mt-6">
+        Find authors in Popular
+      </Link>
+    </div>
   );
 }
 

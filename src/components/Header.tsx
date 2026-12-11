@@ -7,14 +7,15 @@ import MobileMenu from "@/components/MobileMenu";
 import { NAV_LINKS } from "@/components/nav-links";
 import SearchForm from "@/components/SearchForm";
 import { getCurrentUser } from "@/lib/auth";
-import { isAdmin } from "@/lib/queries";
+import { getUnreadCount, isAdmin } from "@/lib/queries";
 
 export default async function Header() {
   const user = await getCurrentUser();
-  // Only ask the database "is this an admin?" for signed-in visitors.
-  const admin = user ? await isAdmin() : false;
+  // Only ask the database about admin status and unread notifications
+  // for signed-in visitors (both at once).
+  const [admin, unread] = user ? await Promise.all([isAdmin(), getUnreadCount()]) : [false, 0];
   const menuUser = user
-    ? { id: user.id, name: user.displayName, avatarUrl: user.avatarUrl, isAdmin: admin }
+    ? { id: user.id, name: user.displayName, avatarUrl: user.avatarUrl, isAdmin: admin, unread }
     : null;
 
   return (
@@ -68,8 +69,25 @@ export default async function Header() {
             className="group flex items-center gap-1.5 rounded px-2 py-1 font-type text-sm uppercase tracking-wider text-muted transition-colors hover:text-toxic"
           >
             <PencilIcon />
-            <span>Write</span>
+            {/* On medium screens only the pencil shows, so everything fits */}
+            <span className="md:sr-only lg:not-sr-only">Write</span>
           </Link>
+
+          {/* Notification bell (signed in only), with the unread count */}
+          {menuUser && (
+            <Link
+              href="/notifications"
+              aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+              className="relative rounded p-1.5 text-muted transition-colors hover:text-toxic"
+            >
+              <BellIcon />
+              {unread > 0 && (
+                <span className="absolute -right-1 -top-0.5 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-blood-bright px-1 font-type text-[0.65rem] leading-none text-paper">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
+            </Link>
+          )}
 
           {/* Bigger screens: avatar menu or Sign in */}
           <div className="hidden md:block">
@@ -89,6 +107,15 @@ export default async function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
   );
 }
 

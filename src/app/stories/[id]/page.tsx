@@ -12,11 +12,12 @@ import { reportStory } from "@/app/stories/report-actions";
 import Avatar from "@/components/Avatar";
 import Comments from "@/components/Comments";
 import DeleteStoryButton from "@/components/DeleteStoryButton";
+import FollowButton from "@/components/FollowButton";
 import LikeButton from "@/components/LikeButton";
 import ReportButton from "@/components/ReportButton";
 import StoryBody from "@/components/StoryBody";
 import { getCurrentUser } from "@/lib/auth";
-import { getStory, hasLiked, isAdmin } from "@/lib/queries";
+import { getStory, hasLiked, isAdmin, isFollowing } from "@/lib/queries";
 import { OG_IMAGE, hashString } from "@/lib/site";
 import { formatDate, plainExcerpt, readingMinutes, safeCoverUrl } from "@/lib/stories";
 
@@ -64,9 +65,10 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
   const isAuthor = user?.id === story.author_id;
   // Hidden stories behave like drafts: no likes, no reports.
   const isPublished = story.status === "published" && !story.hidden;
-  const [liked, viewerIsAdmin] = await Promise.all([
+  const [liked, viewerIsAdmin, followingAuthor] = await Promise.all([
     user && isPublished ? hasLiked(story.id, user.id) : false,
     user ? isAdmin() : false,
+    user && !isAuthor ? isFollowing(user.id, story.author_id) : false,
   ]);
   const cover = safeCoverUrl(story.cover_url);
   const authorName = story.author?.display_name ?? "Unknown survivor";
@@ -121,6 +123,14 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
               </span>
             </span>
           </Link>
+          {!isAuthor && (
+            <FollowButton
+              authorId={story.author_id}
+              initialFollowing={followingAuthor}
+              signedIn={user !== null}
+              size="small"
+            />
+          )}
           <span className="font-hand text-xl text-muted">
             ~ {readingMinutes(story.body)} min read
           </span>

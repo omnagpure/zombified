@@ -78,6 +78,14 @@ export default function MobileMenu({ user }: { user: MenuUser | null }) {
                     <span className="truncate font-hand text-xl text-foreground">{user.name}</span>
                   </div>
                   <ul>
+                    <li>
+                      <Link href="/notifications" onClick={close} className={linkClass}>
+                        Notifications
+                        {user.unread > 0 && (
+                          <span className="ml-2 rounded-full bg-blood-bright px-2 py-0.5 text-xs text-paper">{user.unread}</span>
+                        )}
+                      </Link>
+                    </li>
                     <li><Link href="/my-stories" onClick={close} className={linkClass}>My journal</Link></li>
                     <li><Link href={`/authors/${user.id}`} onClick={close} className={linkClass}>My public page</Link></li>
                     <li><Link href="/settings" onClick={close} className={linkClass}>Settings</Link></li>

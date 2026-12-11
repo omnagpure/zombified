@@ -33,7 +33,7 @@ export async function getStoriesByAuthor(authorId: string): Promise<Story[]> {
 
 // --- Feeds -------------------------------------------------------------
 
-export const FEEDS = ["popular", "new", "top"] as const;
+export const FEEDS = ["popular", "new", "top", "following"] as const;
 export type Feed = (typeof FEEDS)[number];
 export const PAGE_SIZE = 10;
 
@@ -51,6 +51,11 @@ export async function getFeed(
     // Ranking happens in the database (see popular_stories in the migrations).
     query = supabase
       .rpc("popular_stories", { page_size: PAGE_SIZE + 1, page_offset: from })
+      .select(STORY_SELECT);
+  } else if (feed === "following") {
+    // Stories by authors the signed-in visitor follows (following_stories).
+    query = supabase
+      .rpc("following_stories", { page_size: PAGE_SIZE + 1, page_offset: from })
       .select(STORY_SELECT);
   } else {
     query = supabase
@@ -335,4 +340,73 @@ export async function getRecentComments(
     return [];
   }
   return (data as unknown as (Comment & { story: { id: string; title: string } | null })[]) ?? [];
+}
+
+// --- Follows ---------------------------------------------------------------
+
+// How many people follow this author, and how many they follow.
+export async function getFollowCounts(
+  profileId: string,
+): Promise<{ followers: number; following: number }> {
+  const supabase = await createClient();
+  const [followers, following] = await Promise.all([
+    supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("followee_id", profileId),
+    supabase.from("follows").select("followee_id", { count: "exact", head: true }).eq("follower_id", profileId),
+  ]);
+  return { followers: followers.count ?? 0, following: following.count ?? 0 };
+}
+
+// Does `followerId` follow `followeeId`?
+export async function isFollowing(followerId: string, followeeId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("follows")
+    .select("followee_id")
+    .eq("follower_id", followerId)
+    .eq("followee_id", followeeId)
+    .maybeSingle();
+  return data !== null;
+}
+
+// --- Notifications -----------------------------------------------------------
+
+export type Notification = {
+  id: string;
+  type: "like" | "comment" | "follow" | "new_story";
+  read_at: string | null;
+  created_at: string;
+  actor: { id: string; display_name: string; avatar_url: string | null } | null;
+  story: { id: string; title: string } | null; // null if gone or hidden
+  comment: { body: string } | null;
+};
+
+// Number of unread notifications for the bell (RLS: only your own).
+export async function getUnreadCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .is("read_at", null);
+  if (error) {
+    console.error("getUnreadCount failed:", error.message);
+    return 0;
+  }
+  return count ?? 0;
+}
+
+// Your latest notifications, newest first.
+export async function getNotifications(limit = 50): Promise<Notification[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("notifications")
+    .select(
+      "id, type, read_at, created_at, actor:profiles!actor_id(id, display_name, avatar_url), story:stories!story_id(id, title), comment:comments!comment_id(body)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    console.error("getNotifications failed:", error.message);
+    throw new Error("Couldn't load notifications.");
+  }
+  return (data as unknown as Notification[]) ?? [];
 }

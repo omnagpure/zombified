@@ -13,4 +13,5 @@ export const RATE_LIMIT_MESSAGES = {
   comments: "You're commenting very fast. Wait a few minutes, then try again.",
   reports: "You've sent a lot of reports this hour. Please try again later.",
   likes: "Easy there, you've liked a lot of stories this hour. Try again later.",
+  follows: "You've followed a lot of people this hour. Try again later.",
 } as const;
