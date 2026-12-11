@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/auth/actions";
-import type { MenuUser } from "@/components/AccountMenu";
+import { DraftBadge, type MenuUser } from "@/components/AccountMenu";
 import Avatar from "@/components/Avatar";
 import { NAV_LINKS } from "@/components/nav-links";
 import SearchForm from "@/components/SearchForm";
@@ -86,7 +86,12 @@ export default function MobileMenu({ user }: { user: MenuUser | null }) {
                         )}
                       </Link>
                     </li>
-                    <li><Link href="/my-stories" onClick={close} className={linkClass}>My journal</Link></li>
+                    <li>
+                      <Link href="/my-stories" onClick={close} className={linkClass}>
+                        My journal
+                        <DraftBadge count={user.drafts} />
+                      </Link>
+                    </li>
                     <li><Link href={`/authors/${user.id}`} onClick={close} className={linkClass}>My public page</Link></li>
                     <li><Link href="/settings" onClick={close} className={linkClass}>Settings</Link></li>
                     {user.isAdmin && (

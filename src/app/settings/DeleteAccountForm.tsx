@@ -15,7 +15,8 @@ export default function DeleteAccountForm() {
     <form action={formAction} className="rounded-sm border border-blood/60 bg-blood/10 px-5 py-5">
       <p className="font-serif text-foreground/90">
         This permanently deletes your account, <strong>all your stories</strong> (drafts too),
-        their cover images, and your likes. It can&apos;t be undone.
+        their cover images, and your likes. It can&apos;t be undone, so download your stories first
+        if you want to keep them.
       </p>
 
       <label htmlFor="confirm" className="mt-5 block font-type text-xs uppercase tracking-[0.2em] text-muted">

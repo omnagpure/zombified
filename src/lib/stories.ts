@@ -144,6 +144,41 @@ export function coverPathFromUrl(url: string | null | undefined): string | null 
   return path;
 }
 
+// Every image file starts with a few "magic" bytes that say what it really
+// is, whatever its name or claimed type. Give this the first 12+ bytes of a
+// file; it returns "image/jpeg", "image/png", "image/webp", or null if the
+// file is something else (e.g. a renamed PDF or program).
+export function detectImageType(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
+  const at = (i: number, ...values: number[]) => values.every((v, j) => bytes[i + j] === v);
+  if (at(0, 0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  // WebP: "RIFF" ....  "WEBP"
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return "image/webp";
+  return null;
+}
+
+// Server check when a story is saved: downloads the first bytes of the
+// cover from storage and makes sure it really is an image of the type its
+// file name says. This also catches files uploaded around the website,
+// straight to Supabase. Returns true if the cover is fine.
+export async function coverIsRealImage(url: string): Promise<boolean> {
+  const path = coverPathFromUrl(url);
+  if (!path) return false;
+  try {
+    // Range: ask for just the first 32 bytes, not the whole image.
+    const res = await fetch(url, { headers: { Range: "bytes=0-31" }, cache: "no-store" });
+    if (!res.ok) return false; // 200 or 206 are fine; 404 = no such file
+    const bytes = new Uint8Array(await res.arrayBuffer()).slice(0, 32);
+    const type = detectImageType(bytes);
+    const ext = path.split(".").pop();
+    const expected = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+    return type === expected;
+  } catch (err) {
+    console.error("coverIsRealImage failed:", err);
+    return false;
+  }
+}
+
 // True if the URL points into this user's own folder in the covers bucket.
 export function isOwnCoverUrl(url: string, userId: string): boolean {
   const path = coverPathFromUrl(url);

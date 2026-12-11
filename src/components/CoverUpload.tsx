@@ -4,7 +4,7 @@
 // storage rules require). The resulting public URL goes into a hidden form
 // field, and the server checks it again when the story is saved.
 import { useState } from "react";
-import { COVER_MAX_BYTES, COVER_TYPES } from "@/lib/stories";
+import { COVER_MAX_BYTES, COVER_TYPES, detectImageType } from "@/lib/stories";
 import { createClient } from "@/lib/supabase/client";
 
 const EXTENSIONS: Record<string, string> = {
@@ -47,15 +47,24 @@ export default function CoverUpload({
       return;
     }
 
+    // Look inside the file: is it REALLY an image? (A renamed file can claim
+    // to be "image/jpeg" without being one.) The server checks again on save.
+    const realType = detectImageType(new Uint8Array(await file.slice(0, 32).arrayBuffer()));
+    if (!realType) {
+      setError("That file isn't a real JPG, PNG or WebP image. Try another one.");
+      return;
+    }
+
     setError(null);
     setUploading(true);
     try {
       const supabase = createClient();
-      // A random file name, so uploads never overwrite each other.
-      const path = `${userId}/${crypto.randomUUID()}.${EXTENSIONS[file.type]}`;
+      // A random file name, so uploads never overwrite each other. The
+      // extension and type come from the real file contents.
+      const path = `${userId}/${crypto.randomUUID()}.${EXTENSIONS[realType]}`;
       const { error: uploadError } = await supabase.storage
         .from("covers")
-        .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+        .upload(path, file, { contentType: realType, cacheControl: "31536000" });
       if (uploadError) throw uploadError;
 
       const { data } = supabase.storage.from("covers").getPublicUrl(path);

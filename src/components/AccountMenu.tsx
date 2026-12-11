@@ -13,6 +13,7 @@ export type MenuUser = {
   avatarUrl: string | null;
   isAdmin: boolean;
   unread: number; // unread notifications
+  drafts: number; // unpublished stories
 };
 
 export default function AccountMenu({ user }: { user: MenuUser }) {
@@ -65,7 +66,10 @@ export default function AccountMenu({ user }: { user: MenuUser }) {
           className="paper absolute right-0 top-full mt-3 w-56 rotate-1 animate-rise rounded-sm py-2 font-type text-sm text-ink"
         >
           <span aria-hidden="true" className="tape -top-3 left-1/2 w-14 -translate-x-1/2" />
-          <MenuLink href="/my-stories" onClick={close}>My journal</MenuLink>
+          <MenuLink href="/my-stories" onClick={close}>
+            My journal
+            <DraftBadge count={user.drafts} />
+          </MenuLink>
           <MenuLink href={`/authors/${user.id}`} onClick={close}>My public page</MenuLink>
           <MenuLink href="/settings" onClick={close}>Settings</MenuLink>
           {user.isAdmin && (
@@ -82,6 +86,16 @@ export default function AccountMenu({ user }: { user: MenuUser }) {
         </div>
       )}
     </div>
+  );
+}
+
+// "2 drafts" label, shown only if there are any.
+export function DraftBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="ml-2 rounded-sm border border-current px-1.5 py-px font-hand text-base normal-case tracking-normal opacity-80">
+      {count} {count === 1 ? "draft" : "drafts"}
+    </span>
   );
 }
 

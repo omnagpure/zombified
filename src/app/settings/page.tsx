@@ -44,6 +44,19 @@ export default async function SettingsPage() {
           <ReadingSettings initial={prefs} />
         </Section>
 
+        <Section title="Your stories" note="keep a copy somewhere safe">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-serif text-foreground/85">
+              Download everything you&apos;ve written, drafts included, as one Markdown (.md) file.
+              It opens in any text editor.
+            </p>
+            {/* A plain link: the server sends the file as a download. */}
+            <a href="/api/my-stories/export" download className="btn-ghost shrink-0">
+              ↓ Download my stories
+            </a>
+          </div>
+        </Section>
+
         <Section title="Danger zone" note="there is no coming back from this one">
           <DeleteAccountForm />
         </Section>

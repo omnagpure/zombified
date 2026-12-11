@@ -7,15 +7,17 @@ import MobileMenu from "@/components/MobileMenu";
 import { NAV_LINKS } from "@/components/nav-links";
 import SearchForm from "@/components/SearchForm";
 import { getCurrentUser } from "@/lib/auth";
-import { getUnreadCount, isAdmin } from "@/lib/queries";
+import { getDraftCount, getUnreadCount, isAdmin } from "@/lib/queries";
 
 export default async function Header() {
   const user = await getCurrentUser();
-  // Only ask the database about admin status and unread notifications
-  // for signed-in visitors (both at once).
-  const [admin, unread] = user ? await Promise.all([isAdmin(), getUnreadCount()]) : [false, 0];
+  // Only ask the database about admin status, unread notifications and
+  // drafts for signed-in visitors (all at once).
+  const [admin, unread, drafts] = user
+    ? await Promise.all([isAdmin(), getUnreadCount(), getDraftCount(user.id)])
+    : [false, 0, 0];
   const menuUser = user
-    ? { id: user.id, name: user.displayName, avatarUrl: user.avatarUrl, isAdmin: admin, unread }
+    ? { id: user.id, name: user.displayName, avatarUrl: user.avatarUrl, isAdmin: admin, unread, drafts }
     : null;
 
   return (

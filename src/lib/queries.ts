@@ -410,3 +410,18 @@ export async function getNotifications(limit = 50): Promise<Notification[]> {
   }
   return (data as unknown as Notification[]) ?? [];
 }
+
+// How many drafts (unpublished stories) this user has, for the menu badge.
+export async function getDraftCount(userId: string): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("stories")
+    .select("id", { count: "exact", head: true })
+    .eq("author_id", userId)
+    .eq("status", "draft");
+  if (error) {
+    console.error("getDraftCount failed:", error.message);
+    return 0;
+  }
+  return count ?? 0;
+}

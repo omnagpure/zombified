@@ -6,11 +6,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { RATE_LIMIT_MESSAGES, isRateLimited } from "@/lib/rate-limit";
-import { coverPathFromUrl, isUuid, validateStoryForm } from "@/lib/stories";
+import { coverIsRealImage, coverPathFromUrl, isUuid, validateStoryForm } from "@/lib/stories";
 import { createClient } from "@/lib/supabase/server";
 
 // What the form shows after a failed save.
 export type StoryFormState = { error: string | null };
+
+const BAD_COVER =
+  "Your cover image couldn't be checked or isn't a real JPG, PNG or WebP. Please remove it and upload it again.";
 
 // Deletes a cover file from storage (best effort: a leftover file is harmless).
 async function removeCover(
@@ -36,6 +39,13 @@ export async function createStory(
   const { title, body, tags, coverUrl, status } = result.data;
 
   const supabase = await createClient();
+
+  // Make sure the cover really is an image (see coverIsRealImage).
+  if (coverUrl && !(await coverIsRealImage(coverUrl))) {
+    await removeCover(supabase, coverUrl);
+    return { error: BAD_COVER };
+  }
+
   const { data, error } = await supabase
     .from("stories")
     .insert({ author_id: user.id, title, body, tags, cover_url: coverUrl, status })
@@ -77,6 +87,12 @@ export async function updateStory(
     .eq("author_id", user.id)
     .maybeSingle();
   if (!existing) return { error: "Story not found." };
+
+  // A NEW cover must really be an image (an unchanged one was checked before).
+  if (coverUrl && coverUrl !== existing.cover_url && !(await coverIsRealImage(coverUrl))) {
+    await removeCover(supabase, coverUrl);
+    return { error: BAD_COVER };
+  }
 
   const { error } = await supabase
     .from("stories")
