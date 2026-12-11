@@ -1,8 +1,10 @@
 // The sign-in page: one "Continue with Google" button.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signInWithGoogle } from "@/app/auth/actions";
 import { getCurrentUser, safeNextPath } from "@/lib/auth";
+import { MIN_AGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -81,8 +83,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </button>
         </form>
 
-        <p className="mt-5 font-hand text-lg leading-tight text-ink-muted">
-          we only use your Google name and picture for your author page. nothing else.
+        <p className="mt-5 font-type text-xs leading-relaxed text-ink-muted">
+          By continuing, you confirm you are {MIN_AGE} or older and agree to our{" "}
+          <Link href="/terms" className="underline hover:text-blood">Terms</Link> and{" "}
+          <Link href="/privacy" className="underline hover:text-blood">Privacy Policy</Link>.
+        </p>
+        <p className="mt-3 font-hand text-lg leading-tight text-ink-muted">
+          your email stays private. you can pick a pen name in settings.
         </p>
       </div>
     </section>

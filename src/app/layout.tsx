@@ -2,9 +2,10 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Inter, Lora, Special_Elite } from "next/font/google";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import Header from "@/components/Header";
 import { parsePrefs, prefsToDataAttributes } from "@/lib/reading-prefs";
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CONTACT_EMAIL, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // next/font downloads these fonts at build time and serves them from our own
@@ -82,6 +83,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <p className="mt-2 font-hand text-xl text-muted">
             stay quiet. stay alive. © {new Date().getFullYear()} Zombified
           </p>
+          <nav aria-label="Legal" className="mt-4 flex justify-center gap-5 font-type text-xs uppercase tracking-[0.2em] text-muted">
+            <Link href="/privacy" className="hover:text-toxic">Privacy</Link>
+            <Link href="/terms" className="hover:text-toxic">Terms</Link>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-toxic">Contact</a>
+          </nav>
         </footer>
       </body>
     </html>
