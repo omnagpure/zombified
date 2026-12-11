@@ -152,15 +152,37 @@ the one thing on this list that isn't free.
 Supabase Free: 500 MB database, 1 GB file storage (covers are max 2 MB each),
 50,000 monthly active users. Again, plenty to start.
 
-## Optional: automatic deploys from GitHub
+## Automatic deploys from GitHub (set up)
 
-Instead of running `npm run deploy` yourself, Cloudflare can deploy every time
-you push to GitHub (free):
+Live address: **https://zombified.zstories.workers.dev**
 
-1. Cloudflare dashboard → **Workers & Pages → zombified → Settings → Build**
-   → **Connect** your GitHub repository.
-2. **Build command:** `npx opennextjs-cloudflare build` ·
-   **Deploy command:** `npx opennextjs-cloudflare deploy`
-3. Under **Build variables**, add `NEXT_PUBLIC_SUPABASE_URL`,
-   `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL` with the same
-   values as your local files (they're needed while building).
+Cloudflare watches the `main` branch of github.com/omnagpure/zombified.
+Every push builds and deploys the site by itself (free), usually within
+2–4 minutes. You can still run `npm run deploy` by hand if you want.
+
+Your routine: change code → test with `npm run dev` → commit → push.
+Watch builds in Cloudflare → **Workers & Pages → zombified → Deployments**.
+
+Settings used (Cloudflare → zombified → **Settings → Build**):
+
+| Setting | Value |
+|---|---|
+| Branch | `main` |
+| Build command | `npx opennextjs-cloudflare build` |
+| Deploy command | `npx opennextjs-cloudflare deploy` |
+| Root directory | (empty) |
+| Non-production branch builds | off |
+
+**Build variables** (needed while building, because Cloudflare's build
+machine doesn't have your `.env.local` / `.env.production` files):
+
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | same as in `.env.local` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same as in `.env.local` (public key only, never the service_role key) |
+| `NEXT_PUBLIC_SITE_URL` | `https://zombified.zstories.workers.dev` |
+| `NODE_VERSION` | `22` |
+
+If you ever change the site address, update `NEXT_PUBLIC_SITE_URL` here,
+in `.env.production`, in Supabase (URL Configuration) and in Google Cloud
+(Authorized JavaScript origins).
