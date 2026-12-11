@@ -2,7 +2,7 @@
 // The form used on both the "Write" page and the "Edit" page.
 // It sends everything to a Server Action (createStory or updateStory), which
 // validates it again and saves it.
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import type { StoryFormState } from "@/app/stories/actions";
 import CoverUpload from "@/components/CoverUpload";
 import StoryBody from "@/components/StoryBody";
@@ -14,6 +14,36 @@ import {
   parseTags,
   type Story,
 } from "@/lib/stories";
+
+// --- Draft safety --------------------------------------------------------
+// While you type, the form keeps a copy in this browser's localStorage. If the
+// tab is closed, the page refreshes or the connection drops, the next visit
+// offers to bring the text back. (It never leaves your device. The cover
+// image isn't included; it is uploaded straight away anyway.)
+type SavedDraft = { title: string; body: string; tags: string; savedAt: number };
+
+function readDraft(key: string): SavedDraft | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (typeof d?.title === "string" && typeof d?.body === "string" && typeof d?.tags === "string") {
+      return d as SavedDraft;
+    }
+  } catch {
+    // Broken data or storage blocked (e.g. some private modes): ignore.
+  }
+  return null;
+}
+
+function writeDraft(key: string, draft: SavedDraft | null) {
+  try {
+    if (draft) localStorage.setItem(key, JSON.stringify(draft));
+    else localStorage.removeItem(key);
+  } catch {
+    // Storage full or blocked: autosave just doesn't happen.
+  }
+}
 
 type Props = {
   userId: string;
@@ -34,6 +64,63 @@ export default function StoryForm({ userId, action, story }: Props) {
   const [tab, setTab] = useState<"write" | "preview">("write");
   const [uploading, setUploading] = useState(false);
 
+  // One saved copy per user and per story ("new" for the Write page).
+  const draftKey = `zombified:draft:${userId}:${story?.id ?? "new"}`;
+  const initial = useRef({
+    title: story?.title ?? "",
+    body: story?.body ?? "",
+    tags: story?.tags.join(", ") ?? "",
+  });
+  // A saved copy found when the page opened, waiting for Restore / Discard.
+  const [offer, setOffer] = useState<SavedDraft | null>(null);
+  // Don't autosave until we've checked for an older copy (or we'd overwrite it).
+  const checked = useRef(false);
+
+  // On first load: is there a saved copy that differs from what's on screen?
+  // (This must run in an effect: localStorage only exists in the browser.)
+  useEffect(() => {
+    const saved = readDraft(draftKey);
+    const i = initial.current;
+    checked.current = true;
+    if (saved && (saved.title !== i.title || saved.body !== i.body || saved.tags !== i.tags)) {
+      setOffer(saved);
+    }
+  }, [draftKey]);
+
+  // Save a copy 1 second after you stop typing. If the text is back to how
+  // it started, there's nothing worth keeping, so the copy is removed.
+  // While a Restore/Discard question is showing, nothing is saved, so the
+  // older copy stays safe until you choose.
+  useEffect(() => {
+    if (!checked.current || offer) return;
+    const timer = setTimeout(() => {
+      const i = initial.current;
+      const unchanged = title === i.title && body === i.body && tags === i.tags;
+      writeDraft(draftKey, unchanged ? null : { title, body, tags, savedAt: Date.now() });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [title, body, tags, offer, draftKey]);
+
+  // If saving to the server failed, keep the local copy (it was removed on submit).
+  useEffect(() => {
+    if (state.error) writeDraft(draftKey, { title, body, tags, savedAt: Date.now() });
+    // Only when a new result arrives, not on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  function restoreDraft() {
+    if (!offer) return;
+    setTitle(offer.title);
+    setBody(offer.body);
+    setTags(offer.tags);
+    setOffer(null);
+  }
+
+  function discardDraft() {
+    writeDraft(draftKey, null);
+    setOffer(null);
+  }
+
   const busy = pending || uploading;
   const currentTags = parseTags(tags);
 
@@ -43,7 +130,37 @@ export default function StoryForm({ userId, action, story }: Props) {
   }
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form
+      action={formAction}
+      // The server now has the text; drop the local copy. (If saving fails,
+      // the effect above puts it back.)
+      onSubmit={() => writeDraft(draftKey, null)}
+      className="space-y-6"
+    >
+      {offer && (
+        <div
+          role="status"
+          className="paper animate-rise -rotate-[0.5deg] rounded-sm px-4 py-3 font-type text-sm text-ink"
+        >
+          <p>
+            Unsaved writing found from{" "}
+            {new Date(offer.savedAt).toLocaleString("en", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+            . Bring it back?
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={restoreDraft} className="btn-stamp">
+              Restore it
+            </button>
+            <button type="button" onClick={discardDraft} className="px-3 py-1 text-ink-muted underline hover:text-blood">
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
+
       {state.error && (
         <p
           role="alert"

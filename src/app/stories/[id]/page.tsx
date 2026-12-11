@@ -38,7 +38,8 @@ export async function generateMetadata({
     authors: author ? [{ name: author, url: `/authors/${story.author_id}` }] : undefined,
     alternates: { canonical: `/stories/${story.id}` },
     // Keep drafts out of search engines.
-    robots: story.status === "draft" ? { index: false, follow: false } : undefined,
+    robots:
+      story.status === "draft" || story.hidden ? { index: false, follow: false } : undefined,
     // Share previews (title, description and image).
     openGraph: {
       type: "article",
@@ -60,7 +61,8 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
   if (!story) notFound();
 
   const isAuthor = user?.id === story.author_id;
-  const isPublished = story.status === "published";
+  // Hidden stories behave like drafts: no likes, no reports.
+  const isPublished = story.status === "published" && !story.hidden;
   const liked = user && isPublished ? await hasLiked(story.id, user.id) : false;
   const cover = safeCoverUrl(story.cover_url);
   const authorName = story.author?.display_name ?? "Unknown survivor";
@@ -73,6 +75,17 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
       <Link href="/" className="font-type text-xs uppercase tracking-[0.25em] text-muted hover:text-toxic">
         ← Back to the journal
       </Link>
+
+      {/* Only the author can ever see a hidden story, so this note is for them. */}
+      {story.hidden && (
+        <p
+          role="status"
+          className="mt-6 rounded-sm border-l-4 border-blood bg-blood/15 px-4 py-3 font-type text-sm text-blood-bright"
+        >
+          This story was hidden after several readers reported it. Only you can see it
+          while it is reviewed.
+        </p>
+      )}
 
       {story.status === "draft" && (
         <p className="stamp mt-6 -rotate-2 text-base text-blood-bright">Draft · Eyes only</p>
@@ -111,13 +124,14 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
         {story.tags.length > 0 && (
           <ul className="mt-5 flex flex-wrap gap-2">
             {story.tags.map((tag, i) => (
-              // Tags look like little paper labels
-              <li
-                key={tag}
-                className="paper rounded-sm px-2.5 py-0.5 font-type text-xs text-ink"
-                style={{ transform: `rotate(${(i % 3) - 1}deg)` }}
-              >
-                #{tag}
+              // Tags look like little paper labels; each opens its tag page.
+              <li key={tag} style={{ transform: `rotate(${(i % 3) - 1}deg)` }}>
+                <Link
+                  href={`/tags/${tag}`}
+                  className="paper block rounded-sm px-2.5 py-0.5 font-type text-xs text-ink transition-transform hover:-translate-y-0.5"
+                >
+                  #{tag}
+                </Link>
               </li>
             ))}
           </ul>

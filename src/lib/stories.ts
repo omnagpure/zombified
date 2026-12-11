@@ -33,6 +33,7 @@ export type Story = {
   cover_url: string | null;
   status: StoryStatus;
   likes_count: number;
+  hidden: boolean; // true = taken down after reports (only the author sees it)
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -44,7 +45,7 @@ export type Story = {
 // column". We must say which link, because stories and profiles are ALSO
 // connected through the likes table (who liked what).
 export const STORY_SELECT =
-  "id, author_id, title, body, tags, cover_url, status, likes_count, published_at, created_at, updated_at, author:profiles!author_id(id, display_name, avatar_url)";
+  "id, author_id, title, body, tags, cover_url, status, likes_count, hidden, published_at, created_at, updated_at, author:profiles!author_id(id, display_name, avatar_url)";
 
 // --- Validation -------------------------------------------------------
 
@@ -76,6 +77,12 @@ export function parseTags(raw: string): string[] {
     )
     .filter((t) => t.length > 0);
   return [...new Set(tags)]; // remove duplicates
+}
+
+// True if `tag` looks exactly like a tag parseTags would produce. Used to
+// check the tag in a /tags/<tag> address before querying the database.
+export function isValidTag(tag: string): boolean {
+  return tag.length <= TAG_LENGTH_MAX && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(tag);
 }
 
 // Checks everything a user typed. Runs on the SERVER before saving, because

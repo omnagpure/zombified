@@ -56,7 +56,8 @@ export async function getFeed(
     query = supabase
       .from("stories")
       .select(STORY_SELECT)
-      .eq("status", "published");
+      .eq("status", "published")
+      .eq("hidden", false); // authors can see their own hidden stories, but not in feeds
     query =
       feed === "new"
         ? query.order("published_at", { ascending: false })
@@ -137,11 +138,39 @@ export async function getAuthorStories(
     .select(STORY_SELECT)
     .eq("author_id", authorId)
     .eq("status", "published")
+    .eq("hidden", false)
     .order("published_at", { ascending: false })
     .order("id")
     .range(from, from + PAGE_SIZE); // one extra row tells us if there's more
   if (error) {
     console.error("getAuthorStories failed:", error.message);
+    throw new Error("Couldn't load stories.");
+  }
+  const rows = (data as unknown as Story[]) ?? [];
+  return { stories: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+}
+
+// --- Tags ----------------------------------------------------------------
+
+// One page of published stories with this tag, newest first.
+// (`tag` must already be checked with isValidTag.)
+export async function getTagStories(
+  tag: string,
+  page: number,
+): Promise<{ stories: Story[]; hasMore: boolean }> {
+  const supabase = await createClient();
+  const from = (page - 1) * PAGE_SIZE;
+  const { data, error } = await supabase
+    .from("stories")
+    .select(STORY_SELECT)
+    .contains("tags", [tag]) // tags array includes this tag (uses the GIN index)
+    .eq("status", "published")
+    .eq("hidden", false)
+    .order("published_at", { ascending: false })
+    .order("id")
+    .range(from, from + PAGE_SIZE); // one extra row tells us if there's more
+  if (error) {
+    console.error("getTagStories failed:", error.message);
     throw new Error("Couldn't load stories.");
   }
   const rows = (data as unknown as Story[]) ?? [];

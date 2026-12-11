@@ -130,7 +130,7 @@ export default function StoryCard({ story, index = 0, rank, showStatus = false }
           <span aria-hidden="true">·</span>
           <span>{date}</span>
           <span aria-hidden="true">·</span>
-          <span>{readingMinutes(story.body)} min</span>
+          <span>{readingMinutes(story.body)} min read</span>
           {story.status === "published" && (
             <span className="ml-auto inline-flex items-center gap-1 text-blood">
               <HeartIcon filled className="h-4 w-4" />
@@ -140,13 +140,27 @@ export default function StoryCard({ story, index = 0, rank, showStatus = false }
           )}
         </div>
 
+        {/* Tags. "relative z-10" lifts them above the invisible layer that
+            makes the whole card clickable, so they can be clicked on their own. */}
+        {story.tags.length > 0 && (
+          <ul className="relative z-10 mt-2 flex flex-wrap gap-x-3 gap-y-1 font-type text-xs">
+            {story.tags.slice(0, 3).map((tag) => (
+              <li key={tag}>
+                <Link href={`/tags/${tag}`} className="text-ink-muted hover:text-blood hover:underline">
+                  #{tag}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
         {showStatus && (
           <span
             className={`stamp absolute bottom-10 right-4 -rotate-12 text-sm ${
-              story.status === "published" ? "text-emerald-800" : "text-blood"
+              story.status === "published" && !story.hidden ? "text-emerald-800" : "text-blood"
             }`}
           >
-            {story.status === "published" ? "Published" : "Draft"}
+            {story.hidden ? "Hidden" : story.status === "published" ? "Published" : "Draft"}
           </span>
         )}
       </article>
